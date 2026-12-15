@@ -20,14 +20,14 @@ An interactive, zero-build single-file HTML/WebGL2 simulator for exploring rotat
 
 | Key | Object | Mass (`M☉`) | Default Spin (`a*`) | Accretion Regime / Profile | Distance |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `1` | **Sagittarius A\*** | `4.30 × 10⁶` (`log10 = 6.633`) | `+0.90` | RIAF / ADAF (`230 GHz`) | `27,000 ly` |
-| `2` | **Centaurus A** | `5.5 × 10⁷` (`log10 = 7.740`) | `+0.70` | RIAF + Limb-Brightened Jet | `12.4 Mly` |
-| `3` | **M87\* (Pōwehi)** | `6.5 × 10⁹` (`log10 = 9.813`) | `+0.90` | RIAF / MAD + Jet | `54.8 Mly` |
-| `4` | **TON 618** | `4.07 × 10¹⁰` (`log10 = 10.610`) | `+0.95` | Quasar Thin Disk (Blue-White UV/Optical) | `10.4 Gly (z=2.22)` |
-| `5` | **Phoenix A\*** | `2.0 × 10¹⁰` (`log10 = 10.301`) | `+0.85` | UMBH / RIAF + Jet | `5.8 Gly (z=0.60)` |
-| `6` | **Gargantua** *(Interstellar)* | `1.0 × 10⁸` (`log10 = 8.000`) | `+0.998` | Fictional DNGR Cinematic (`22°` Tilt) | `~10 Gly (Fictional)` |
+| `1` | **Sagittarius A\*** | `4.30 × 10⁶` (`log10 = 6.633`) | `+0.80` | RIAF / ADAF (`230 GHz`) | `27,000 ly` |
+| `2` | **Centaurus A** | `5.5 × 10⁷` (`log10 = 7.740`) | `+0.80` | RIAF + Limb-Brightened Jet | `12.4 Mly` |
+| `3` | **M87\* (Pōwehi)** | `6.5 × 10⁹` (`log10 = 9.813`) | `+0.80` | RIAF / MAD + Jet | `54.8 Mly` |
+| `4` | **TON 618** | `4.07 × 10¹⁰` (`log10 = 10.610`) | `+0.80` | Quasar Thin Disk (Blue-White UV/Optical) | `10.4 Gly (z=2.22)` |
+| `5` | **Phoenix A\*** | `2.0 × 10¹⁰` (`log10 = 10.301`) | `+0.80` | UMBH / RIAF + Jet | `5.8 Gly (z=0.60)` |
+| `6` | **Gargantua** *(Interstellar)* | `1.0 × 10⁸` (`log10 = 8.000`) | `+0.55` | Fictional DNGR Cinematic (`22°` Tilt) | `~10 Gly (Fictional)` |
 
-*Note: Polar relativistic jets default to `OFF` across all six presets so the lensed accretion flow and photon ring remain unobstructed on first load. Default `a*` values for real SMBHs represent illustrative astrophysical model parameters (except Gargantua's canonical `+0.998`). Switching presets updates physical parameters while preserving your current camera angle and display toggles; press `Reset` to restore a preset's default framing, tilt, and display settings.*
+*Note: Polar relativistic jets default to `OFF` across all six presets so the lensed accretion flow and photon ring remain unobstructed on first load. Default `a*` values (`+0.80` for real SMBHs; `+0.55` for Gargantua matching the film's moderate-spin visual render with a visible photon ring) represent illustrative model parameters. Switching presets updates physical parameters while preserving your current camera angle and display toggles; press `Reset` to restore a preset's default framing, tilt, and display settings.*
 
 ---
 
