@@ -1,4 +1,4 @@
-# 🕳️ 3D Supermassive Black Hole (SMBH) Relativistic Simulator (WebGL2)
+# 🕳️ Interactive 3D Supermassive Black Hole Simulation (WebGL2)
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0A84FF?style=flat-square&logo=github)](https://kenzohikari.github.io/smbh-3d-relativistic-simulator/)
 ![Three.js](https://img.shields.io/badge/Three.js-v0.169.0-111827?style=flat-square&logo=threedotjs&logoColor=white)
