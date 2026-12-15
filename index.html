@@ -2218,8 +2218,8 @@
         float spiralPitch = spinDir * logR * 4.2;
 
         // Dual constant-angular-speed bands prevent unbounded winding & oily turbulence at high speed
-        float angleInner = phi + spinDir * (uTime * 0.50) + spiralPitch;
-        float angleOuter = phi + spinDir * (uTime * 0.20) + spiralPitch * 0.85;
+        float angleInner = phi - spinDir * (uTime * 0.50) + spiralPitch;
+        float angleOuter = phi - spinDir * (uTime * 0.20) + spiralPitch * 0.85;
         float radialBand = smoothstep(0.08, 0.72, radialNorm);
 
         float nInner = seamlessRingFbm(logR * 6.8, angleInner, 2.2, uTime * 0.022);
