@@ -12,7 +12,7 @@
 An interactive, zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr supermassive black holes in real time. The engine pairs a real-time spin-coupled GLSL ES 3.00 geodesic raymarcher with exact analytical Kerr metric telemetry, 3D spacetime geometry overlays, and six presets (five observationally grounded astrophysical SMBHs plus the cinematic Gargantua profile).
 
 > 🌐 **Live Demo (GitHub Pages):**  
-> 🚀 **[Launch Simulator Live](https://kenzohikari.github.io/smbh-3d-relativistic-simulator/)** *(runs directly in any WebGL2-capable browser with no installation required)*
+> 🚀 **[Launch Simulator Live](https://kenzohikari.github.io/3d-black-hole-simulation/)** *(runs directly in any WebGL2-capable browser with no installation required)*
 
 ---
 
