@@ -1,6 +1,6 @@
-# 🕳️ Interactive 3D Supermassive Black Hole Simulation (WebGL2)
+# 🕳️ 3D Supermassive Black Hole Simulator (WebGL2)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0A84FF?style=flat-square&logo=github)](https://kenzohikari.github.io/smbh-3d-relativistic-simulator/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0A84FF?style=flat-square&logo=github)](https://kenzohikari.github.io/3d-black-hole-simulator/)
 ![Three.js](https://img.shields.io/badge/Three.js-v0.169.0-111827?style=flat-square&logo=threedotjs&logoColor=white)
 ![WebGL2](https://img.shields.io/badge/WebGL2-GLSL%20ES%203.00%20%2B%20RGSS-0284C7?style=flat-square&logo=webgl&logoColor=white)
 ![Zero Build](https://img.shields.io/badge/Zero--Build-Single%20HTML-6366F1?style=flat-square&logo=html5&logoColor=white)
@@ -12,7 +12,7 @@
 An interactive, zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr supermassive black holes in real time. The engine pairs a real-time spin-coupled GLSL ES 3.00 geodesic raymarcher with exact analytical Kerr metric telemetry, 3D spacetime geometry overlays, and six presets (five observationally grounded astrophysical SMBHs plus the cinematic Gargantua profile).
 
 > 🌐 **Live Demo (GitHub Pages):**  
-> 🚀 **[Launch Simulator Live](https://kenzohikari.github.io/3d-black-hole-simulation/)** *(runs directly in any WebGL2-capable browser with no installation required)*
+> 🚀 **[Launch Simulator Live](https://kenzohikari.github.io/3d-black-hole-simulator/)** *(runs directly in any WebGL2-capable browser with no installation required)*
 
 ---
 
