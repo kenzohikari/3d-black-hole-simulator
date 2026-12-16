@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>3D Supermassive Black Hole Simulator</title>
-  <meta name="description" content="Zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 6 presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*, Gargantua) and bilingual EN/ID HUD." />
+  <meta name="description" content="Zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 8 presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*, Andromeda M31*, OJ 287, Gargantua) and bilingual EN/ID HUD." />
   <meta name="theme-color" content="#05070d" />
   <link rel="canonical" href="https://kenzohikari.github.io/3d-black-hole-simulator/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2305070d'/><ellipse cx='32' cy='32' rx='26' ry='9' fill='none' stroke='%23d97706' stroke-width='3.5' opacity='0.7'/><circle cx='32' cy='32' r='17' fill='none' stroke='%23fbbf24' stroke-width='4' opacity='0.85'/><circle cx='32' cy='32' r='13' fill='%23000000' stroke='%23fef3c7' stroke-width='1.5'/><path d='M 6 33 Q 32 42 58 33' fill='none' stroke='%23fcd34d' stroke-width='3.2' stroke-linecap='round'/></svg>" />
@@ -13,19 +13,19 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://kenzohikari.github.io/3d-black-hole-simulator/" />
   <meta property="og:title" content="3D Supermassive Black Hole Simulator" />
-  <meta property="og:description" content="Zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 6 presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*, Gargantua) and bilingual EN/ID HUD." />
-  <meta property="og:image" content="https://kenzohikari.github.io/3d-black-hole-simulator/sgr-a.png" />
+  <meta property="og:description" content="Zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 8 presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*, Andromeda M31*, OJ 287, Gargantua) and bilingual EN/ID HUD." />
+  <meta property="og:image" content="https://kenzohikari.github.io/3d-black-hole-simulator/assets/preview.png" />
   <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1920" />
-  <meta property="og:image:height" content="1080" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Sagittarius A* relativistic accretion disk and Kerr black hole shadow simulated in WebGL2" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://kenzohikari.github.io/3d-black-hole-simulator/" />
   <meta name="twitter:title" content="3D Supermassive Black Hole Simulator" />
-  <meta name="twitter:description" content="Zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 6 presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*, Gargantua) and bilingual EN/ID HUD." />
-  <meta name="twitter:image" content="https://kenzohikari.github.io/3d-black-hole-simulator/sgr-a.png" />
+  <meta name="twitter:description" content="Zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 8 presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*, Andromeda M31*, OJ 287, Gargantua) and bilingual EN/ID HUD." />
+  <meta name="twitter:image" content="https://kenzohikari.github.io/3d-black-hole-simulator/assets/preview.png" />
   <meta name="twitter:image:alt" content="Sagittarius A* relativistic accretion disk and Kerr black hole shadow simulated in WebGL2" />
 
   <!-- Synchronous Language Pre-Init (Zero Flicker via localStorage) -->
@@ -1153,22 +1153,28 @@
 
       <div class="w-px h-5 bg-white/10 mx-0.5 shrink-0"></div>
 
-      <button data-preset="sgra" class="preset-btn spring-btn px-2.5 xl:px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="sgra" class="preset-btn spring-btn px-2.5 xl:px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         Sagittarius A*
       </button>
-      <button data-preset="cena" class="preset-btn spring-btn px-2.5 xl:px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="cena" class="preset-btn spring-btn px-2.5 xl:px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         Centaurus A
       </button>
-      <button data-preset="m87" class="preset-btn spring-btn px-2.5 xl:px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="m87" class="preset-btn spring-btn px-2.5 xl:px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         M87*
       </button>
-      <button data-preset="ton618" class="preset-btn spring-btn px-2.5 xl:px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="ton618" class="preset-btn spring-btn px-2.5 xl:px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         TON 618
       </button>
-      <button data-preset="phxa" class="preset-btn spring-btn px-2.5 xl:px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="phxa" class="preset-btn spring-btn px-2.5 xl:px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         Phoenix A*
       </button>
-      <button data-preset="gargantua" class="preset-btn spring-btn px-2.5 xl:px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="m31" class="preset-btn spring-btn px-2.5 xl:px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
+        M31*
+      </button>
+      <button data-preset="oj287" class="preset-btn spring-btn px-2.5 xl:px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
+        OJ 287
+      </button>
+      <button data-preset="gargantua" class="preset-btn spring-btn px-2.5 xl:px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         Gargantua
       </button>
     </div>
@@ -1423,9 +1429,11 @@
                 <li><strong>M87* (6,5 × 10⁹ M☉):</strong> Rezim RIAF/MAD dengan kemiringan ~17° menuju Bumi (EHT 2019/2024).</li>
                 <li><strong>TON 618 (4,07 × 10¹⁰ M☉):</strong> Kuasar hiper-terang (<em>z</em> = 2,219) dengan piringan tipis Shakura–Sunyaev UV/biru-putih (Ge et al. 2019).</li>
                 <li><strong>Phoenix A* (~2,0 × 10¹⁰ M☉):</strong> Estimasi moderat; batas atas kalorimetri ~10¹¹ M☉ (Brockamp et al. 2016) melampaui batas fragmentasi piringan tipis King (2016).</li>
+                <li><strong>Andromeda / M31* (~1,4 × 10⁸ M☉):</strong> Inti galaksi spiral besar terdekat (~2,54 juta ly; Bender et al. 2005) dalam rezim RIAF sangat tenang. Nukleus ganda P1/P2 merupakan cakram bintang eksentrik berskala parsek, bukan dua lubang hitam.</li>
+                <li><strong>OJ 287 (~1,83 × 10¹⁰ M☉ primer):</strong> Blazar aktif (<em>z</em> = 0,306) kandidat sistem SMBH biner (Valtonen et al. 2016), meski model alternatif mengajukan massa ~10⁸ M☉ (Komossa et al. 2023). Cakram optisnya belum teresolusi foto langsung (warna mewakili <em>optical–UV thermal bump</em> &amp; visualisasi NASA), dan tampilan 3D hanya merender lubang hitam primer.</li>
                 <li><strong>Gargantua (1,0 × 10⁸ M☉ · Fiksi):</strong> Lubang hitam fiksi dari film <em>Interstellar</em> (2014) berbasis paper DNGR (James et al. 2015), piringan anemik ~4.500 K, dan spin visual moderat a* = +0,550 (di film spin diturunkan agar bayangan tetap bulat dengan cincin foton jelas; versi teoretis buku memakai 1 − 10⁻¹⁴).</li>
               </ul>
-              <p class="mt-2 text-[11px] text-slate-400">Catatan: Nilai default spin (a*) untuk 5 SMBH observasional adalah parameter model representatif karena spin lubang hitam nyata belum terukur pasti hingga ketelitian desimal.</p>
+              <p class="mt-2 text-[11px] text-slate-400">Catatan: Nilai default spin (a*) untuk 7 SMBH observasional disetel +0,800 sebagai parameter model representatif karena spin lubang hitam nyata belum terukur pasti hingga ketelitian desimal.</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
@@ -1444,7 +1452,7 @@
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">+ / -</span><span class="font-sans text-slate-300">Zoom In / Out</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">J</span><span class="font-sans text-slate-300">On/Off Jet</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">T</span><span class="font-sans text-slate-300">Miring 22°</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">1 – 6</span><span class="font-sans text-slate-300">Ganti Preset SMBH (Sgr A* · Cen A · M87* · TON 618 · Phx A* · Gargantua)</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">1 – 8</span><span class="font-sans text-slate-300">Ganti Preset SMBH (Sgr A* · Cen A · M87* · TON 618 · Phx A* · M31* · OJ 287 · Gargantua)</span></div>
               </div>
             </div>
           </div>
@@ -1517,9 +1525,11 @@
                 <li><strong>M87* (6.5 × 10⁹ M☉):</strong> RIAF/MAD accretion flow at ~17° viewing inclination (EHT 2019/2024).</li>
                 <li><strong>TON 618 (4.07 × 10¹⁰ M☉):</strong> Hyper-luminous quasar (<em>z</em> = 2.219) with thin UV/blue-white Shakura–Sunyaev disk (Ge et al. 2019).</li>
                 <li><strong>Phoenix A* (~2.0 × 10¹⁰ M☉):</strong> Moderate estimate; the ~10¹¹ M☉ calorimetric bound (Brockamp et al. 2016) exceeds the King (2016) thin-disk fragmentation limit.</li>
+                <li><strong>Andromeda / M31* (~1.4 × 10⁸ M☉):</strong> Nearest major spiral galactic core (~2.54 Mly; Bender et al. 2005) in a very quiescent RIAF state. Its P1/P2 double nucleus is a parsec-scale eccentric stellar disk, not a binary black hole.</li>
+                <li><strong>OJ 287 (~1.83 × 10¹⁰ M☉ primary):</strong> Active blazar (<em>z</em> = 0.306) and binary SMBH candidate (Valtonen et al. 2016), though alternative models propose ~10⁸ M☉ (Komossa et al. 2023). Its optical disk remains spatially unresolved (colors reflect its optical-UV thermal bump &amp; NASA visualizations), and the 3D view renders only the primary Kerr black hole.</li>
                 <li><strong>Gargantua (1.0 × 10⁸ M☉ · Fictional):</strong> Fictional SMBH from <em>Interstellar</em> (2014) grounded in the DNGR paper (James et al. 2015), a ~4,500 K anemic disk, and moderate visual spin a* = +0.550 (the film dialed spin down so the shadow stays rounded with a clear photon ring; Thorne's theoretical book value used 1 − 10⁻¹⁴).</li>
               </ul>
-              <p class="mt-2 text-[11px] text-slate-400">Note: Default spins (a*) for the 5 observational SMBHs are representative astrophysical model values, as real SMBH spins remain observationally unconstrained at decimal precision.</p>
+              <p class="mt-2 text-[11px] text-slate-400">Note: Default spins (a*) for the 7 observational SMBHs are set to +0.800 as representative astrophysical model values, as real SMBH spins remain observationally unconstrained at decimal precision.</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
@@ -1538,7 +1548,7 @@
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">+ / -</span><span class="font-sans text-slate-300">Zoom In / Out</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">J</span><span class="font-sans text-slate-300">Toggle Jet</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">T</span><span class="font-sans text-slate-300">Tilt 22°</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">1 – 6</span><span class="font-sans text-slate-300">Switch SMBH Preset (Sgr A* · Cen A · M87* · TON 618 · Phx A* · Gargantua)</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">1 – 8</span><span class="font-sans text-slate-300">Switch SMBH Preset (Sgr A* · Cen A · M87* · TON 618 · Phx A* · M31* · OJ 287 · Gargantua)</span></div>
               </div>
             </div>
           </div>
@@ -1727,6 +1737,46 @@
           en: 'Phoenix Cluster core (moderate ~2 × 10¹⁰ M☉; calorimetric upper bound ~10¹¹ M☉). Above ~5 × 10¹⁰ M☉ thin disks exceed the King fragmentation limit.'
         }
       },
+      m31: {
+        id: 'm31',
+        name: 'Andromeda (M31*)',
+        massLog: 8.146, // 1.4e8 M_sun (Bender et al. 2005)
+        spin: 0.80,
+        diskIntensity: 0.85,
+        jetPower: 0.70,
+        defaultJet: false,
+        regime: 0,
+        dopplerFull: false,
+        badge: 'RIAF · QUIESCENT',
+        dist: { id: '2,54 Juta ly', en: '2.54 Mly' },
+        tempBaseK: 4.0e9,
+        tint: [1.0, 0.74, 0.42],
+        camPos: [0.0, 3.2, 34.0],
+        note: {
+          id: 'Inti Galaksi Andromeda (~1,4 × 10⁸ M☉). Rezim RIAF sangat tenang tanpa jet kuat. Nukleus ganda P1/P2 yang teramati adalah cakram bintang eksentrik berskala parsek, bukan dua lubang hitam.',
+          en: 'Andromeda core (~1.4 × 10⁸ M☉). Very quiescent RIAF flow without strong jets. Its observed P1/P2 double nucleus is a parsec-scale eccentric stellar disk, not a binary black hole.'
+        }
+      },
+      oj287: {
+        id: 'oj287',
+        name: 'OJ 287',
+        massLog: 10.262, // 1.83e10 M_sun primary (Valtonen et al. 2016)
+        spin: 0.80,
+        diskIntensity: 1.12,
+        jetPower: 1.65,
+        defaultJet: false,
+        regime: 0,
+        dopplerFull: true,
+        badge: 'BLAZAR · PRIMARY',
+        dist: { id: '3,5 Miliar ly (z=0,31)', en: '3.5 Gly (z=0.31)' },
+        tempBaseK: 3.2e4,
+        tint: [1.0, 0.72, 0.48],
+        camPos: [0.0, 7.6, 33.0],
+        note: {
+          id: 'Blazar aktif (~1,83 × 10¹⁰ M☉ primer, model Valtonen 2016; alternatif ~10⁸ M☉, Komossa 2023). Cakramnya belum teresolusi foto langsung; warna merepresentasikan optical–UV thermal bump & visualisasi NASA pada lubang hitam primer tunggal.',
+          en: 'Active blazar (~1.83 × 10¹⁰ M☉ primary, Valtonen 2016; ~10⁸ M☉ alternative, Komossa 2023). Its disk is unresolved in direct imaging; colors reflect its optical-UV thermal bump & NASA visualizations on the primary Kerr BH.'
+        }
+      },
       gargantua: {
         id: 'gargantua',
         name: 'Gargantua',
@@ -1851,12 +1901,12 @@
     }
 
     function shouldUseSmaaPass() {
-      return isFirefox || isMobileDesktopSite();
+      return isTrueDesktop || isFirefox || isMobileDesktopSite();
     }
 
     const maxGpuSamples = gl.getParameter(gl.MAX_SAMPLES) || 4;
     function getDefaultMSAASamples() {
-      if (shouldUseSmaaPass()) return 0;
+      if (isFirefox || isMobileDesktopSite()) return 0;
       return isTrueDesktop
         ? Math.min(4, maxGpuSamples)
         : Math.min(2, maxGpuSamples);
@@ -1997,7 +2047,11 @@
         ssaaDot.classList.remove('bg-slate-400');
         ssaaDot.classList.add('bg-white');
       } else {
-        const modeLabel = shouldUseSmaaPass() ? 'SMAA' : `MSAA ${getDefaultMSAASamples()}x`;
+        const msaaCount = getDefaultMSAASamples();
+        const useSmaa = shouldUseSmaaPass();
+        const modeLabel = (msaaCount > 0 && useSmaa)
+          ? `MSAA ${msaaCount}x + SMAA`
+          : (useSmaa ? 'SMAA' : `MSAA ${msaaCount}x`);
         aaText.textContent = modeLabel;
         ssaaTag.textContent = 'SSAA 2x';
         ssaaTag.classList.add('bg-white/[0.08]', 'text-slate-300');
@@ -3259,6 +3313,8 @@
       m87: `<svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="none"><path d="M14.8 9.2L21 4.2" stroke="#fdba74" stroke-width="1.35" stroke-linecap="round" opacity="0.8"/><circle cx="12" cy="12" r="7.4" stroke="#9a3412" stroke-width="2.3"/><path d="M6.4 16.9A7.4 7.4 0 0 0 18.8 14.9" stroke="#fb923c" stroke-width="2.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4.6" fill="#03050b" stroke="#fb923c" stroke-width="0.85"/></svg>`,
       ton618: `<svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="none"><circle cx="12" cy="12" r="8.8" stroke="#7dd3fc" stroke-width="1.4" opacity="0.45"/><ellipse cx="12" cy="12" rx="10.8" ry="3.4" stroke="#e0f2fe" stroke-width="2" opacity="0.95"/><circle cx="12" cy="12" r="6.4" stroke="#38bdf8" stroke-width="1.5" opacity="0.85"/><circle cx="12" cy="12" r="3.9" fill="#03050b" stroke="#bae6fd" stroke-width="1"/></svg>`,
       phxa: `<svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="none"><circle cx="12" cy="12" r="9.6" stroke="#818cf8" stroke-width="1.1" stroke-dasharray="2.4 2.2" opacity="0.8"/><circle cx="12" cy="12" r="7.2" stroke="#60a5fa" stroke-width="2" opacity="0.9"/><ellipse cx="12" cy="12" rx="10.4" ry="2.7" stroke="#c7d2fe" stroke-width="1.3" opacity="0.85"/><circle cx="12" cy="12" r="4.3" fill="#03050b" stroke="#93c5fd" stroke-width="0.9"/></svg>`,
+      m31: `<svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="none"><ellipse cx="12" cy="12" rx="10.5" ry="3.8" transform="rotate(-18 12 12)" stroke="#fbbf24" stroke-width="1.4" opacity="0.75"/><circle cx="12" cy="12" r="7.0" stroke="#d97706" stroke-width="2" opacity="0.88"/><circle cx="12" cy="12" r="4.2" fill="#03050b" stroke="#fcd34d" stroke-width="0.9"/><circle cx="17.8" cy="9.2" r="1.1" fill="#fde68a" opacity="0.9"/></svg>`,
+      oj287: `<svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="none"><path d="M12 2.2L13.8 8H10.2L12 2.2Z" fill="#93c5fd" opacity="0.9"/><path d="M12 21.8L13.8 16H10.2L12 21.8Z" fill="#93c5fd" opacity="0.9"/><ellipse cx="12" cy="12" rx="9.8" ry="2.9" transform="rotate(-8 12 12)" stroke="#fbbf24" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="#03050b" stroke="#fde68a" stroke-width="0.9"/><circle cx="18.6" cy="7.0" r="1.4" fill="#fef3c7"/></svg>`,
       gargantua: `<svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="none"><g transform="rotate(-22 12 12)"><circle cx="12" cy="12" r="7.4" stroke="#fcd34d" stroke-width="2.1" opacity="0.9"/><ellipse cx="12" cy="12" rx="11" ry="3.1" stroke="#fef3c7" stroke-width="1.7"/><circle cx="12" cy="12" r="4.5" fill="#03050b" stroke="#fde68a" stroke-width="0.9"/></g></svg>`
     };
 
@@ -3857,8 +3913,8 @@
       }
     });
 
-    // Global Keyboard Shortcuts (Space, F, C, H, R, J, T, 1-6, Esc)
-    const PRESET_ORDER = ['sgra', 'cena', 'm87', 'ton618', 'phxa', 'gargantua'];
+    // Global Keyboard Shortcuts (Space, F, C, H, R, J, T, 1-8, Esc)
+    const PRESET_ORDER = ['sgra', 'cena', 'm87', 'ton618', 'phxa', 'm31', 'oj287', 'gargantua'];
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = document.activeElement ? document.activeElement.tagName : '';
@@ -3930,7 +3986,9 @@
         case 'Digit3':
         case 'Digit4':
         case 'Digit5':
-        case 'Digit6': {
+        case 'Digit6':
+        case 'Digit7':
+        case 'Digit8': {
           const idx = parseInt(e.code.slice(5), 10) - 1;
           if (PRESET_ORDER[idx]) {
             e.preventDefault();

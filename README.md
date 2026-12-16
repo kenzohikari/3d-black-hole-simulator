@@ -7,9 +7,9 @@
 ![UI](https://img.shields.io/badge/UI-Tailwind%20Glass%20HUD-0EA5E9?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Language](https://img.shields.io/badge/Language-EN%20%2F%20ID-10B981?style=flat-square)
 
-![Sagittarius A* 3D Relativistic Simulation Preview](./sgr-a.png)
+![Sagittarius A* 3D Relativistic Simulation Preview](./assets/sgr_a.png)
 
-A zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr supermassive black holes in real time. The engine pairs a real-time spin-coupled GLSL ES 3.00 geodesic raymarcher with exact analytical Kerr metric telemetry, 3D spacetime geometry overlays, and six presets (five observationally grounded astrophysical SMBHs plus the cinematic Gargantua profile).
+A zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr supermassive black holes in real time. The engine pairs a real-time spin-coupled GLSL ES 3.00 geodesic raymarcher with exact analytical Kerr metric telemetry, 3D spacetime geometry overlays, and eight presets (seven observationally grounded astrophysical SMBHs plus the cinematic Gargantua profile).
 
 > 🌐 **Live Demo (GitHub Pages):**  
 > 🚀 **[Launch Simulator Live](https://kenzohikari.github.io/3d-black-hole-simulator/)** *(runs directly in any WebGL2-capable browser with no installation required)*
@@ -25,9 +25,11 @@ A zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr super
 | `3` | **M87\* (Pōwehi)** | `6.5 × 10⁹` (`log10 = 9.813`) | `+0.80` | RIAF / MAD + Jet | `54.8 Mly` |
 | `4` | **TON 618** | `4.07 × 10¹⁰` (`log10 = 10.610`) | `+0.80` | Quasar Thin Disk (Blue-White UV/Optical) | `10.4 Gly (z=2.22)` |
 | `5` | **Phoenix A\*** | `2.0 × 10¹⁰` (`log10 = 10.301`) | `+0.80` | UMBH / RIAF + Jet | `5.8 Gly (z=0.60)` |
-| `6` | **Gargantua** *(Interstellar)* | `1.0 × 10⁸` (`log10 = 8.000`) | `+0.55` | Fictional DNGR Cinematic (`22°` Tilt) | `~10 Gly (Fictional)` |
+| `6` | **Andromeda (`M31*`)** | `1.4 × 10⁸` (`log10 = 8.146`) | `+0.80` | Quiescent RIAF / ADAF | `2.54 Mly` |
+| `7` | **OJ 287** *(Primary)* | `1.83 × 10¹⁰` (`log10 = 10.262`) | `+0.80` | Active Blazar / Optical-UV Bump (Single-Kerr View) | `3.5 Gly (z=0.31)` |
+| `8` | **Gargantua** *(Interstellar)* | `1.0 × 10⁸` (`log10 = 8.000`) | `+0.55` | Fictional DNGR Cinematic (`22°` Tilt) | `~10 Gly (Fictional)` |
 
-*Note: Polar relativistic jets default to `OFF` across all six presets so the lensed accretion flow and photon ring remain unobstructed on first load. Default `a*` values (`+0.80` for real SMBHs; `+0.55` for Gargantua matching the film's moderate-spin visual render with a visible photon ring) represent illustrative model parameters. Switching presets updates physical parameters while preserving your current camera angle and display toggles; press `Reset` to restore a preset's default framing, tilt, and display settings.*
+*Note: Polar relativistic jets default to `OFF` across all eight presets so the lensed accretion flow and photon ring remain unobstructed on first load. Default `a*` values (`+0.80` for real SMBHs; `+0.55` for Gargantua matching the film's moderate-spin visual render with a visible photon ring) represent illustrative model parameters, and OJ 287 renders only the primary Kerr black hole without a secondary companion. Switching presets updates physical parameters while preserving your current camera angle and display toggles; press `Reset` to restore a preset's default framing, tilt, and display settings.*
 
 ---
 
@@ -50,7 +52,7 @@ A zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr super
 
 ### ⚡ WebGL2 Pipeline, Anti-Aliasing & Power Management
 - **Photon-Shell-Aware 5-Sample RGSS:** Runs a single call-site 5-sample rotated-grid supersampling loop with Karis perceptual tone-space averaging triggered adaptively along shadow edges, photon rings (`-0.998` through `+0.998`), and steep brightness gradients, keeping thin inner rings smooth on both desktop and mobile screens.
-- **Adaptive AA & Mobile Desktop-Site Optimization:** Supports lazy-instantiated `SSAARenderPass` (`SSAA 2x`), `SMAAPass`, and half-resolution `UnrealBloomPass` inside `EffectComposer`. Automatically switches to `SMAAPass` on Firefox and Mobile Desktop-Site viewports (across all browsers) while enforcing a mobile pixel-budget cap in `getTargetPixelRatio()` to keep frame rates smooth.
+- **Adaptive AA & Mobile Desktop-Site Optimization:** Supports lazy-instantiated `SSAARenderPass` (`SSAA 2x`), `SMAAPass`, and half-resolution `UnrealBloomPass` inside `EffectComposer`. Pairs `MSAA 4x + SMAAPass` on desktop Chromium/Safari, uses `SMAAPass` on Firefox and Mobile Desktop-Site viewports (across all browsers), and enforces a mobile pixel-budget cap in `getTargetPixelRatio()` to keep frame rates smooth.
 - **Async Compilation & Idle Sleep:** Compiles shaders asynchronously via `renderer.compileAsync` behind a startup loader overlay, offers a `60 FPS` power-saver cap, and drops to `0 FPS` idle sleep whenever the simulation is paused or the browser tab is hidden.
 
 ### 🎛️ Camera Controls, Video Recorder, HUD & Persistence
@@ -73,7 +75,7 @@ A zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr super
 | `R` | Recenter camera with spring-bounce animation |
 | `+` / `-` | Zoom In / Zoom Out |
 | `J` | Toggle Polar Relativistic Jet |
-| `1` - `6` | Switch SMBH preset (`Sgr A*`, `Cen A`, `M87*`, `TON 618`, `Phoenix A*`, `Gargantua`) |
+| `1` - `8` | Switch SMBH preset (`Sgr A*`, `Cen A`, `M87*`, `TON 618`, `Phoenix A*`, `M31*`, `OJ 287`, `Gargantua`) |
 
 ---
 
@@ -103,3 +105,4 @@ Because the app loads **Three.js `0.169.0`** via ES Module `importmap` (`esm.sh`
   - Event Horizon Telescope Collaboration (2019, 2021, 2022, 2024): `M87*`, `Centaurus A`, and `Sagittarius A*` observational parameters.
   - GRAVITY Collaboration (2023): `Sagittarius A*` mass (`4.297 × 10⁶ M☉`).
   - Ge, X. et al. (2019), Brockamp, M. et al. (2016), & King, A. (2016): `TON 618` and `Phoenix A*` mass estimates and thin-disk fragmentation limits.
+  - Bender, R. et al. (2005), Valtonen, M. J. et al. (2016), & Komossa, S. et al. (2023): `M31*` mass and `OJ 287` primary mass models.
