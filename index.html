@@ -393,10 +393,41 @@
     .hud-hidden #preset-dock,
     .hud-hidden #camera-dock,
     .hud-hidden #cam-angles-popover,
-    .hud-hidden #telemetry-strip {
+    .hud-hidden #telemetry-strip,
+    .hud-hidden #eht-badge,
+    .hud-hidden #probe-hud {
       opacity: 0;
       pointer-events: none;
       transform: translateY(16px) scale(0.98);
+    }
+
+    #eht-badge,
+    #probe-hud {
+      transition: transform 0.36s var(--spring-ease), opacity 0.24s ease;
+    }
+
+    #eht-badge {
+      left: max(12px, var(--safe-left));
+      bottom: calc(max(12px, var(--safe-bottom)) + 132px);
+    }
+    #probe-hud {
+      top: var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px));
+      bottom: auto;
+    }
+    @media (min-width: 1024px) and (pointer: fine) and (hover: hover) {
+      #eht-badge {
+        left: 50%;
+        top: var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px));
+        bottom: auto;
+        transform: translateX(-50%);
+      }
+      .hud-hidden #eht-badge {
+        transform: translateX(-50%) translateY(16px) scale(0.98);
+      }
+      #probe-hud {
+        top: auto;
+        bottom: calc(max(16px, var(--safe-bottom)) + 68px);
+      }
     }
 
     #rec-popover,
@@ -731,6 +762,52 @@
       </button>
     </div>
   </header>
+
+  <!-- EHT 230 GHz OBSERVATION BADGE -->
+  <div
+    id="eht-badge"
+    class="fixed z-20 hidden pointer-events-none ios-glass-subtle rounded-full px-3 py-1 items-center gap-2 border border-white/15"
+  >
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+    <span class="text-[10px] font-mono uppercase tracking-wider text-slate-200" data-i18n="ehtBadge">
+      EHT 230 GHz · Beam Sim
+    </span>
+  </div>
+
+  <!-- FLOATING PROBE / TDE TELEMETRY CARD -->
+  <div
+    id="probe-hud"
+    class="fixed left-1/2 -translate-x-1/2 z-20 hidden ios-glass rounded-2xl px-3.5 py-2.5 border border-white/15 w-[min(360px,calc(100vw-24px))] pointer-events-auto"
+  >
+    <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-white/[0.08]">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="probe-status-dot" class="w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+        <span id="probe-regime-lbl" class="text-[11px] font-semibold text-slate-100 truncate">TDE Spaghettification</span>
+      </div>
+      <button
+        id="btn-probe-hud-clear"
+        type="button"
+        class="spring-btn text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-slate-200 shrink-0"
+        data-i18n="btnClearProbe"
+      >
+        Hapus
+      </button>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums">
+      <div>
+        <span class="text-[10px] font-sans text-slate-400 block" data-i18n="probeDistLbl">Jarak</span>
+        <span id="probe-val-r" class="text-slate-100 font-semibold">16.0 r<sub>g</sub></span>
+      </div>
+      <div>
+        <span class="text-[10px] font-sans text-slate-400 block" data-i18n="probeRedshiftLbl">Redshift (z)</span>
+        <span id="probe-val-z" class="text-slate-100 font-semibold">0.05</span>
+      </div>
+      <div>
+        <span class="text-[10px] font-sans text-slate-400 block" data-i18n="probeTimeLbl">Waktu τ / t</span>
+        <span id="probe-val-time" class="text-slate-100 font-semibold">0.0 / 0.0</span>
+      </div>
+    </div>
+  </div>
 
   <!-- RECORDING CROP FRAMING GUIDE (16:9 / 9:16 Preview Overlay) -->
   <div id="rec-crop-guide" class="fixed inset-0 z-10 pointer-events-none hidden">
@@ -1103,6 +1180,36 @@
           </label>
 
           <label class="relative flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
+            <span class="text-xs text-slate-200" data-i18n="togErgosphere">Ergosfer Kerr 3D & Frame-Dragging</span>
+            <input id="chk-ergosphere" type="checkbox" class="sr-only" />
+            <span class="ios-switch"><span class="ios-switch-knob"></span></span>
+          </label>
+
+          <label class="relative flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
+            <span class="text-xs text-slate-200" data-i18n="togGeodesic">Berkas Foton Geodesik 3D (G)</span>
+            <input id="chk-geodesic" type="checkbox" class="sr-only" />
+            <span class="ios-switch"><span class="ios-switch-knob"></span></span>
+          </label>
+
+          <div id="geodesic-panel" class="hidden bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.07] space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] tabular-nums">
+              <span class="text-slate-300" data-i18n="geoImpactLbl">Parameter Dampak (b)</span>
+              <div class="flex items-center gap-1.5">
+                <span id="lbl-geodesic-b" class="font-mono font-semibold text-slate-100">5.25 r<sub>g</sub></span>
+                <span id="geo-fate-badge" class="inline-flex items-center gap-1.5 text-[9px] font-mono uppercase px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-200 border border-white/15">
+                  <span id="geo-fate-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                  <span id="geo-fate-text">Ring</span>
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-geo-b-minus" class="slider-step-btn" aria-label="Decrease impact parameter">−</button>
+              <input id="slider-geodesic-b" type="range" min="1.0" max="11.0" step="0.05" value="5.25" class="ios-slider flex-1 min-w-0" />
+              <button type="button" id="btn-geo-b-plus" class="slider-step-btn" aria-label="Increase impact parameter">+</button>
+            </div>
+          </div>
+
+          <label class="relative flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
             <span class="text-xs text-slate-200" data-i18n="togOrbiters">Gugus Materi & Partikel Plasma</span>
             <input id="chk-orbiters" type="checkbox" class="sr-only" />
             <span class="ios-switch"><span class="ios-switch-knob"></span></span>
@@ -1115,10 +1222,55 @@
           </label>
 
           <label class="relative flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
+            <span class="text-xs text-slate-200 font-medium" data-i18n="togEht">Mode Teleskop EHT (230 GHz)</span>
+            <input id="chk-eht" type="checkbox" class="sr-only" />
+            <span class="ios-switch"><span class="ios-switch-knob"></span></span>
+          </label>
+
+          <label class="relative flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
+            <span class="text-xs text-slate-200" data-i18n="togAudio">Sonifikasi Ruang-Waktu (M)</span>
+            <input id="chk-audio" type="checkbox" class="sr-only" />
+            <span class="ios-switch"><span class="ios-switch-knob"></span></span>
+          </label>
+
+          <div id="audio-vol-row" class="hidden bg-white/[0.04] rounded-xl px-2.5 py-1.5 border border-white/[0.07]">
+            <div class="flex items-center justify-between text-[11px] mb-1 tabular-nums">
+              <span class="text-slate-300" data-i18n="audioVolLbl">Volume Sonifikasi</span>
+              <span id="lbl-audio-vol" class="font-mono text-slate-100">35%</span>
+            </div>
+            <input id="slider-audio-vol" type="range" min="0.05" max="1.0" step="0.05" value="0.35" class="ios-slider w-full" />
+          </div>
+
+          <label class="relative flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
             <span class="text-xs text-slate-200" data-i18n="togFpsCap">Batas 60 FPS (Hemat Daya GPU)</span>
             <input id="chk-fpscap" type="checkbox" checked class="sr-only" />
             <span class="ios-switch"><span class="ios-switch-knob"></span></span>
           </label>
+        </div>
+
+        <!-- Interactive Relativistic Experiment: Drop Test Star / Probe -->
+        <div class="pt-2 border-t border-white/[0.08] space-y-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block" data-i18n="secProbe">
+            Eksperimen Bintang Uji (TDE / Redshift)
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="btn-drop-probe"
+              type="button"
+              class="spring-btn flex-1 py-2 px-3 rounded-full text-xs font-semibold bg-white/[0.09] hover:bg-white/[0.18] text-white border border-white/15 flex items-center justify-center gap-1.5"
+            >
+              <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+              <span data-i18n="btnDropProbe">Jatuhkan Bintang Uji (P)</span>
+            </button>
+            <button
+              id="btn-clear-probe"
+              type="button"
+              class="spring-btn hidden py-2 px-3 rounded-full text-xs font-semibold bg-white/[0.05] hover:bg-white/[0.14] text-slate-300 border border-white/10"
+              data-i18n="btnClearProbe"
+            >
+              Hapus
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1266,7 +1418,7 @@
   <!-- CAMERA VIEW ANGLES POPOVER -->
   <div
     id="cam-angles-popover"
-    class="ios-glass rounded-3xl p-2.5 w-44 border border-white/15 space-y-1.5"
+    class="ios-glass rounded-3xl p-2.5 w-48 max-h-[65dvh] overflow-y-auto thin-scroll border border-white/15 space-y-1.5"
     role="dialog"
     aria-label="Camera View Angles"
   >
@@ -1313,6 +1465,29 @@
         Kutub 85°
       </button>
     </div>
+
+    <!-- Compact Cinematic Auto-Tour Controls -->
+    <div class="pt-1.5 border-t border-white/[0.08] space-y-1.5">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-300" data-i18n="secAutoTour">
+          Tur Kamera (A)
+        </span>
+        <button
+          id="btn-tour-toggle"
+          type="button"
+          aria-pressed="false"
+          class="spring-btn px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-white/[0.08] hover:bg-white/[0.16] text-slate-200 border border-white/10"
+        >
+          OFF
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+        <button type="button" data-tour-mode="sweep" class="tour-mode-btn spring-btn py-1 rounded-xl text-[10px] font-semibold accent-on text-white ios-pill-active" data-i18n="tourSweep">Sweep</button>
+        <button type="button" data-tour-mode="dive" class="tour-mode-btn spring-btn py-1 rounded-xl text-[10px] font-semibold text-slate-400 hover:text-white" data-i18n="tourDive">Dive</button>
+        <button type="button" data-tour-mode="ring" class="tour-mode-btn spring-btn py-1 rounded-xl text-[10px] font-semibold text-slate-400 hover:text-white" data-i18n="tourRing">Ring</button>
+        <button type="button" data-tour-mode="assist" class="tour-mode-btn spring-btn py-1 rounded-xl text-[10px] font-semibold text-slate-400 hover:text-white" data-i18n="tourAssist">Assist</button>
+      </div>
+    </div>
   </div>
 
   <!-- SCIENTIFIC REFERENCE & SHORTCUTS MODAL -->
@@ -1354,6 +1529,7 @@
     import { SSAARenderPass } from 'three/addons/postprocessing/SSAARenderPass.js';
     import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
     import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
     // ===== BAGIAN: I18N BILINGUAL SYSTEM =====
     // =========================================================================
@@ -1391,9 +1567,33 @@
         togJet: 'Jet Relativistik Kutub',
         togLensing: 'Pelensaan Gravitasi (Geodesik)',
         togAnatomy: 'Kontur Horison & Orbit Kritis',
+        togErgosphere: 'Ergosfer Kerr 3D & Frame-Dragging',
+        togGeodesic: 'Berkas Foton Geodesik 3D (G)',
+        geoImpactLbl: 'Parameter Dampak (b)',
+        geoFateCaptured: 'Tertangkap',
+        geoFateRing: 'Cincin Foton',
+        geoFateDeflected: 'Terbelok',
         togOrbiters: 'Gugus Materi & Partikel Plasma',
         togFlamm: 'Paraboloid Flamm (Irisan Spasial)',
+        togEht: 'Mode Teleskop EHT (230 GHz)',
+        togAudio: 'Sonifikasi Ruang-Waktu (M)',
+        audioVolLbl: 'Volume Sonifikasi',
         togFpsCap: 'Batas 60 FPS (Hemat Daya GPU)',
+        secAutoTour: 'Tur Kamera (A)',
+        tourSweep: 'Sweep',
+        tourDive: 'Dive',
+        tourRing: 'Ring',
+        tourAssist: 'Assist',
+        ehtBadge: 'EHT 230 GHz · Simulasi Beam',
+        secProbe: 'Eksperimen Bintang Uji (TDE / Redshift)',
+        btnDropProbe: 'Jatuhkan Bintang Uji (P)',
+        btnClearProbe: 'Hapus',
+        probeDistLbl: 'Jarak',
+        probeRedshiftLbl: 'Redshift (z)',
+        probeTimeLbl: 'Waktu τ / t',
+        probeRegimeTde: 'TDE Spaghettification',
+        probeRegimeHills: 'Hills Limit · Tertelan Utuh',
+        probeRegimeFrozen: 'Membeku di Horison (t → ∞)',
         lblAstroNote: 'Catatan Astrofisika:',
         loadingShaders: 'Menyiapkan Shader WebGL2…',
         recTitle: 'Rekam Video',
@@ -1438,7 +1638,7 @@
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
               <h3 class="text-slate-100 font-semibold text-sm mb-1.5">3. Metodologi Render WebGL2 &amp; Batasan Model</h3>
-              <p>Telemetri metrik (r₊, rₚₕ, rᵢₛcₒ, η) dihitung secara analitis eksak dari persamaan Kerr. Untuk menjaga 60 FPS di browser, raymarcher GPU mengintegrasikan geodesik menggunakan aproksimasi potensial efektif dengan kopling D-shape spin (0,42·a*·spinAlign), interpolasi sub-langkah pada horizon, serta <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> yang aktif adaptif di tepi bayangan, cincin foton, &amp; gradien terang. <em>Paraboloid Flamm</em> menampilkan irisan spasial ekuator Schwarzschild statis (<em>a* = 0, r ≥ Rₛ</em>).</p>
+              <p>Telemetri metrik (r₊, rₚₕ, rᵢₛcₒ, η) dihitung secara analitis eksak dari persamaan Kerr. Untuk menjaga 60 FPS di browser, raymarcher GPU mengintegrasikan geodesik menggunakan aproksimasi potensial efektif dengan kopling D-shape spin (0,42·a*·spinAlign), interpolasi sub-langkah pada horizon, serta <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> yang aktif adaptif di tepi bayangan, cincin foton, &amp; gradien terang. <em>Paraboloid Flamm</em> menampilkan irisan spasial ekuator Schwarzschild statis (<em>a* = 0, r ≥ Rₛ</em>), sementara <em>Ergosfer 3D</em> memplot batas statis Boyer–Lindquist r_ergo(θ) di koordinat ruang datar (lebih kecil dari bayangan tampak akibat pelensaan gravitasi). <em>Berkas Foton Geodesik 3D</em> memakai aproksimasi potensial efektif berkopling spin yang sama (eksak pada a* = 0). <em>Mode Teleskop EHT</em> menerapkan konvolusi Gaussian 2D &amp; palet <em>afmhot</em> di ruang citra sebagai ilustrasi resolusi beam relatif terhadap bayangan (secara observasional baru Sgr A* &amp; M87* yang teresolusi ~20 μas). Eksperimen <em>Bintang Uji / TDE</em> menskalakan ukuran visual bintang dengan faktor lapse efektif √(1 − r₊/r) dan kriteria Hills Limit (waktu proper τ berhenti saat membeku di horizon), <em>Tur Kamera Assist</em> adalah koreografi tracking berulang terinspirasi manuver gravity assist / efek Oberth di luar horizon (bukan solver roket penuh), sedangkan <em>Sonifikasi Web Audio</em> merupakan pemetaan parameter sintetis (tidak ikut terekam dalam ekspor video REC).</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
@@ -1452,6 +1652,11 @@
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">+ / -</span><span class="font-sans text-slate-300">Zoom In / Out</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">J</span><span class="font-sans text-slate-300">On/Off Jet</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">T</span><span class="font-sans text-slate-300">Miring 22°</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">E</span><span class="font-sans text-slate-300">Mode EHT 230 GHz</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">P</span><span class="font-sans text-slate-300">Bintang Uji (TDE)</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">G</span><span class="font-sans text-slate-300">Berkas Foton 3D</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">M</span><span class="font-sans text-slate-300">Audio Sonifikasi</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">A</span><span class="font-sans text-slate-300">Tur Kamera</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">1 – 8</span><span class="font-sans text-slate-300">Ganti Preset SMBH (Sgr A* · Cen A · M87* · TON 618 · Phx A* · M31* · OJ 287 · Gargantua)</span></div>
               </div>
             </div>
@@ -1487,9 +1692,33 @@
         togJet: 'Polar Relativistic Jet',
         togLensing: 'Gravitational Lensing (Geodesic)',
         togAnatomy: 'Horizon & Critical Orbit Contours',
+        togErgosphere: '3D Kerr Ergosphere & Frame-Dragging',
+        togGeodesic: '3D Geodesic Photon Rays (G)',
+        geoImpactLbl: 'Impact Parameter (b)',
+        geoFateCaptured: 'Captured',
+        geoFateRing: 'Photon Ring',
+        geoFateDeflected: 'Deflected',
         togOrbiters: 'Orbiting Clumps & Plasma Knots',
         togFlamm: "Flamm's Paraboloid (Spatial Slice)",
+        togEht: 'EHT Telescope Mode (230 GHz)',
+        togAudio: 'Spacetime Sonification (M)',
+        audioVolLbl: 'Audio Volume',
         togFpsCap: '60 FPS Cap (GPU Power Saver)',
+        secAutoTour: 'Auto-Tour (A)',
+        tourSweep: 'Sweep',
+        tourDive: 'Dive',
+        tourRing: 'Ring',
+        tourAssist: 'Assist',
+        ehtBadge: 'EHT 230 GHz · Beam Sim',
+        secProbe: 'Test Star Experiment (TDE / Redshift)',
+        btnDropProbe: 'Drop Test Star (P)',
+        btnClearProbe: 'Clear',
+        probeDistLbl: 'Distance',
+        probeRedshiftLbl: 'Redshift (z)',
+        probeTimeLbl: 'Time τ / t',
+        probeRegimeTde: 'TDE Spaghettification',
+        probeRegimeHills: 'Hills Limit · Direct Capture',
+        probeRegimeFrozen: 'Horizon Freeze (t → ∞)',
         lblAstroNote: 'Astrophysics Note:',
         loadingShaders: 'Compiling WebGL2 Shaders…',
         recTitle: 'Record Video',
@@ -1534,7 +1763,7 @@
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
               <h3 class="text-slate-100 font-semibold text-sm mb-1.5">3. WebGL2 Rendering &amp; Model Scope</h3>
-              <p>Metric readouts (r₊, rₚₕ, rᵢₛcₒ, η) are computed analytically from exact Kerr equations. To sustain 60 FPS in the browser, the GPU raymarcher integrates photon paths via a spin-coupled effective-potential approximation (0.42·a*·spinAlign D-shape coupling), exact sub-step horizon interpolation, and <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> triggered adaptively along shadow rims, photon rings, and steep brightness gradients. <em>Flamm's Paraboloid</em> depicts a static Schwarzschild equatorial spatial slice (<em>a* = 0, r ≥ Rₛ</em>).</p>
+              <p>Metric readouts (r₊, rₚₕ, rᵢₛcₒ, η) are computed analytically from exact Kerr equations. To sustain 60 FPS in the browser, the GPU raymarcher integrates photon paths via a spin-coupled effective-potential approximation (0.42·a*·spinAlign D-shape coupling), exact sub-step horizon interpolation, and <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> triggered adaptively along shadow rims, photon rings, and steep brightness gradients. <em>Flamm's Paraboloid</em> depicts a static Schwarzschild equatorial spatial slice (<em>a* = 0, r ≥ Rₛ</em>), while the <em>3D Ergosphere</em> plots the Boyer–Lindquist static limit r_ergo(θ) in flat coordinates (smaller than the gravitationally lensed shadow). <em>3D Geodesic Photon Rays</em> use the same spin-coupled effective-potential approximation (exact at a* = 0). <em>EHT Telescope Mode</em> applies an image-space 2D Gaussian beam convolution &amp; <em>afmhot</em> colormap to illustrate beam resolution relative to shadow scale (observationally, only Sgr A* &amp; M87* shadows are resolved at ~20 μas). The <em>Test Star / TDE</em> drop scales star visuals using an effective lapse √(1 − r₊/r) and Hills Limit criterion (proper time τ halts when frozen at the horizon), the <em>Assist Camera Tour</em> is a looping tracking choreography inspired by an external gravity-assist / Oberth slingshot (not a full rocket trajectory solver), while <em>Web Audio Sonification</em> is a synthetic parameter mapping (not captured in REC video exports).</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
@@ -1548,6 +1777,11 @@
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">+ / -</span><span class="font-sans text-slate-300">Zoom In / Out</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">J</span><span class="font-sans text-slate-300">Toggle Jet</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">T</span><span class="font-sans text-slate-300">Tilt 22°</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">E</span><span class="font-sans text-slate-300">EHT 230 GHz Mode</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">P</span><span class="font-sans text-slate-300">Drop Test Star</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">G</span><span class="font-sans text-slate-300">3D Photon Rays</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">M</span><span class="font-sans text-slate-300">Space Audio</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">A</span><span class="font-sans text-slate-300">Auto-Tour</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">1 – 8</span><span class="font-sans text-slate-300">Switch SMBH Preset (Sgr A* · Cen A · M87* · TON 618 · Phx A* · M31* · OJ 287 · Gargantua)</span></div>
               </div>
             </div>
@@ -1860,8 +2094,14 @@
       dopplerFull: false,
       lensing: true,
       anatomy: false,
+      ergosphere: false,
+      geodesicRays: false,
+      geodesicB: 5.25,
       orbiters: false,
       flamm: false,
+      ehtMode: false,
+      audioEnabled: false,
+      audioVolume: 0.35,
       ssaa2x: false,
       camTilt: 0
     };
@@ -1964,6 +2204,99 @@
     let smaaPass = null;
     let bloomPass = null;
     let outputPass = null;
+    let ehtPassH = null;
+    let ehtPassV = null;
+
+    // EHT 230 GHz Beam-Convolved Observation Shaders (13-Tap Separable Gaussian + afmhot Colormap)
+    const EHTBeamHShader = {
+      uniforms: {
+        tDiffuse: { value: null },
+        uTexelStep: { value: new THREE.Vector2(1 / 1280, 0) }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform vec2 uTexelStep;
+        varying vec2 vUv;
+        void main() {
+          vec4 sum = texture2D(tDiffuse, vUv) * 0.13702;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 1.0) + texture2D(tDiffuse, vUv - uTexelStep * 1.0)) * 0.12962;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 2.0) + texture2D(tDiffuse, vUv - uTexelStep * 2.0)) * 0.10971;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 3.0) + texture2D(tDiffuse, vUv - uTexelStep * 3.0)) * 0.08311;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 4.0) + texture2D(tDiffuse, vUv - uTexelStep * 4.0)) * 0.05633;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 5.0) + texture2D(tDiffuse, vUv - uTexelStep * 5.0)) * 0.03417;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 6.0) + texture2D(tDiffuse, vUv - uTexelStep * 6.0)) * 0.01854;
+          gl_FragColor = vec4(sum.rgb, 1.0);
+        }
+      `
+    };
+
+    const EHTBeamVShader = {
+      uniforms: {
+        tDiffuse: { value: null },
+        uTexelStep: { value: new THREE.Vector2(0, 1 / 720) }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform vec2 uTexelStep;
+        varying vec2 vUv;
+
+        vec3 ehtAfmhot(float t) {
+          vec3 c0 = vec3(0.012, 0.005, 0.008);
+          vec3 c1 = vec3(0.460, 0.040, 0.012);
+          vec3 c2 = vec3(0.950, 0.390, 0.045);
+          vec3 c3 = vec3(1.000, 0.820, 0.260);
+          vec3 c4 = vec3(1.000, 0.970, 0.860);
+          if (t < 0.25) return mix(c0, c1, t / 0.25);
+          if (t < 0.58) return mix(c1, c2, (t - 0.25) / 0.33);
+          if (t < 0.86) return mix(c2, c3, (t - 0.58) / 0.28);
+          return mix(c3, c4, (t - 0.86) / 0.14);
+        }
+
+        void main() {
+          vec4 sum = texture2D(tDiffuse, vUv) * 0.13702;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 1.0) + texture2D(tDiffuse, vUv - uTexelStep * 1.0)) * 0.12962;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 2.0) + texture2D(tDiffuse, vUv - uTexelStep * 2.0)) * 0.10971;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 3.0) + texture2D(tDiffuse, vUv - uTexelStep * 3.0)) * 0.08311;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 4.0) + texture2D(tDiffuse, vUv - uTexelStep * 4.0)) * 0.05633;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 5.0) + texture2D(tDiffuse, vUv - uTexelStep * 5.0)) * 0.03417;
+          sum += (texture2D(tDiffuse, vUv + uTexelStep * 6.0) + texture2D(tDiffuse, vUv - uTexelStep * 6.0)) * 0.01854;
+
+          float lum = dot(sum.rgb, vec3(0.2126, 0.7152, 0.0722));
+          float intensity = clamp(pow(max(0.0, lum * 1.18), 0.88), 0.0, 1.0);
+          gl_FragColor = vec4(ehtAfmhot(intensity), 1.0);
+        }
+      `
+    };
+
+    function updateEhtPassUniforms() {
+      if (!ehtPassH || !ehtPassV) return;
+      ehtPassH.enabled = state.ehtMode;
+      ehtPassV.enabled = state.ehtMode;
+      if (!state.ehtMode) return;
+      const pr = renderer.getPixelRatio();
+      const rtW = Math.max(1, Math.floor(window.innerWidth * pr));
+      const rtH = Math.max(1, Math.floor(window.innerHeight * pr));
+      const minDim = Math.min(rtW, rtH);
+      const camDist = Math.max(6.5, camera.position.length());
+      const distScale = THREE.MathUtils.clamp(34.0 / camDist, 0.65, 1.85);
+      const stepPx = Math.max(1.2, (minDim / 720.0) * 2.55 * distScale);
+      ehtPassH.uniforms.uTexelStep.value.set(stepPx / rtW, 0.0);
+      ehtPassV.uniforms.uTexelStep.value.set(0.0, stepPx / rtH);
+    }
 
     function rebuildAntiAliasingPipeline() {
       const width = window.innerWidth;
@@ -1976,6 +2309,8 @@
       if (smaaPass && typeof smaaPass.dispose === 'function') { smaaPass.dispose(); smaaPass = null; }
       if (bloomPass && typeof bloomPass.dispose === 'function') { bloomPass.dispose(); bloomPass = null; }
       if (outputPass && typeof outputPass.dispose === 'function') { outputPass.dispose(); outputPass = null; }
+      if (ehtPassH && typeof ehtPassH.dispose === 'function') { ehtPassH.dispose(); ehtPassH = null; }
+      if (ehtPassV && typeof ehtPassV.dispose === 'function') { ehtPassV.dispose(); ehtPassV = null; }
       if (composer && typeof composer.dispose === 'function') { composer.dispose(); composer = null; }
       if (msaaTarget) {
         msaaTarget.dispose();
@@ -2026,6 +2361,12 @@
 
       outputPass = new OutputPass();
       composer.addPass(outputPass);
+
+      ehtPassH = new ShaderPass(EHTBeamHShader);
+      ehtPassV = new ShaderPass(EHTBeamVShader);
+      composer.addPass(ehtPassH);
+      composer.addPass(ehtPassV);
+      updateEhtPassUniforms();
 
       updateAABadgeUI();
     }
@@ -2395,13 +2736,19 @@
           float dsNear = clamp(0.12 * max(0.30, r - captureR * 0.75), 0.05, 1.15);
           float dsFar  = clamp(0.22 * r, 0.65, 2.80);
           float ds = mix(dsNear, dsFar, smoothstep(6.0, 14.0, r));
+          if (r < 28.0) {
+            ds = mix(min(ds, 0.85), ds, smoothstep(0.0, 3.0, abs(pos.y)));
+          }
           float dl = ds / max(speed, 1.0);
           vec3 prevPos = pos;
+          vec3 prevVel = vel;
+          vec3 prevAccel = vec3(0.0);
 
           if (uLensing) {
             float r2 = r * r;
             float r5 = r2 * r2 * r;
             vec3 accel = -3.0 * kerrCoupling * L2 * pos / max(r5, 1e-4);
+            prevAccel = accel;
 
             vec3 midVel = vel + accel * (0.5 * dl);
             pos += midVel * dl;
@@ -2432,13 +2779,20 @@
             break;
           }
 
-          // Equatorial Accretion Disk Midplane Crossing (y = 0)
+          // Equatorial Accretion Disk Midplane Crossing (y = 0) with C1 Verlet Sub-Step
           if ((prevPos.y > 0.0 && pos.y <= 0.0) || (prevPos.y < 0.0 && pos.y >= 0.0)) {
             float denom = abs(prevPos.y) + abs(pos.y);
             float frac = denom > 1e-6 ? abs(prevPos.y) / denom : 0.5;
             vec3 diskHit = mix(prevPos, pos, frac);
+            vec3 diskVel = vel;
+            if (uLensing) {
+              float subDl = frac * dl;
+              vec3 subMidVel = prevVel + prevAccel * (0.5 * subDl);
+              diskHit = prevPos + subMidVel * subDl;
+              diskVel = normalize(mix(prevVel, vel, frac));
+            }
 
-            vec4 diskSample = evaluateDisk(diskHit, vel);
+            vec4 diskSample = evaluateDisk(diskHit, diskVel);
             if (diskSample.a > 0.001) {
               if (dot(diskHit, ro) > 0.0) {
                 fgRingVisibility *= (1.0 - smoothstep(0.08, 0.50, diskSample.a));
@@ -2720,6 +3074,133 @@
     flammGrid.visible = state.flamm;
     scene.add(flammGrid);
 
+    // 3D Kerr Ergosphere (r_ergo(theta) = r_g * [1 + sqrt(1 - a*^2 cos^2(theta))]) & Inner Horizon Wireframe
+    const ergosphereGroup = new THREE.Group();
+    ergosphereGroup.visible = state.ergosphere;
+    scene.add(ergosphereGroup);
+
+    const ERGO_LAT_RINGS = 9;
+    const ERGO_LON_SEGS = 40;
+    const ERGO_LON_MERIDIANS = 12;
+    const ERGO_LAT_SEGS = 28;
+    const ergoTotalVerts = (ERGO_LAT_RINGS * ERGO_LON_SEGS + ERGO_LON_MERIDIANS * ERGO_LAT_SEGS) * 2;
+    const ergoPositions = new Float32Array(ergoTotalVerts * 3);
+    const ergoGeo = new THREE.BufferGeometry();
+    ergoGeo.setAttribute('position', new THREE.BufferAttribute(ergoPositions, 3));
+    const ergoWire = new THREE.LineSegments(
+      ergoGeo,
+      new THREE.LineBasicMaterial({
+        color: 0x818cf8,
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false
+      })
+    );
+    ergosphereGroup.add(ergoWire);
+
+    const EH_LAT_RINGS = 5;
+    const EH_LON_SEGS = 32;
+    const EH_LON_MERIDIANS = 8;
+    const EH_LAT_SEGS = 20;
+    const ehTotalVerts = (EH_LAT_RINGS * EH_LON_SEGS + EH_LON_MERIDIANS * EH_LAT_SEGS) * 2;
+    const ehPositions = new Float32Array(ehTotalVerts * 3);
+    const ehWireGeo = new THREE.BufferGeometry();
+    ehWireGeo.setAttribute('position', new THREE.BufferAttribute(ehPositions, 3));
+    const ehSphereWire = new THREE.LineSegments(
+      ehWireGeo,
+      new THREE.LineBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false
+      })
+    );
+    ergosphereGroup.add(ehSphereWire);
+
+    let lastErgoSpinAbs = -1;
+    function updateErgosphereGeometry(phys) {
+      if (Math.abs(phys.aAbs - lastErgoSpinAbs) < 1e-4) return;
+      lastErgoSpinAbs = phys.aAbs;
+      const a2 = phys.aAbs * phys.aAbs;
+
+      // Update Boyer-Lindquist Ergosphere Mesh
+      let ptr = 0;
+      const rErgoAt = (cosT) => 1.0 + Math.sqrt(Math.max(0.0, 1.0 - a2 * cosT * cosT));
+
+      for (let i = 1; i <= ERGO_LAT_RINGS; i++) {
+        const theta = (i / (ERGO_LAT_RINGS + 1)) * Math.PI;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+        const r = rErgoAt(cosT);
+        const y = r * cosT;
+        const rho = r * sinT;
+        for (let j = 0; j < ERGO_LON_SEGS; j++) {
+          const p0 = (j / ERGO_LON_SEGS) * Math.PI * 2;
+          const p1 = ((j + 1) / ERGO_LON_SEGS) * Math.PI * 2;
+          ergoPositions[ptr++] = Math.cos(p0) * rho;
+          ergoPositions[ptr++] = y;
+          ergoPositions[ptr++] = Math.sin(p0) * rho;
+          ergoPositions[ptr++] = Math.cos(p1) * rho;
+          ergoPositions[ptr++] = y;
+          ergoPositions[ptr++] = Math.sin(p1) * rho;
+        }
+      }
+
+      for (let j = 0; j < ERGO_LON_MERIDIANS; j++) {
+        const phi = (j / ERGO_LON_MERIDIANS) * Math.PI * 2;
+        const cosP = Math.cos(phi);
+        const sinP = Math.sin(phi);
+        for (let i = 0; i < ERGO_LAT_SEGS; i++) {
+          const t0 = (i / ERGO_LAT_SEGS) * Math.PI;
+          const t1 = ((i + 1) / ERGO_LAT_SEGS) * Math.PI;
+          const c0 = Math.cos(t0), s0 = Math.sin(t0), r0 = rErgoAt(c0);
+          const c1 = Math.cos(t1), s1 = Math.sin(t1), r1 = rErgoAt(c1);
+          ergoPositions[ptr++] = r0 * s0 * cosP;
+          ergoPositions[ptr++] = r0 * c0;
+          ergoPositions[ptr++] = r0 * s0 * sinP;
+          ergoPositions[ptr++] = r1 * s1 * cosP;
+          ergoPositions[ptr++] = r1 * c1;
+          ergoPositions[ptr++] = r1 * s1 * sinP;
+        }
+      }
+      ergoGeo.attributes.position.needsUpdate = true;
+
+      // Update Inner Event Horizon Reference Sphere (r_+)
+      let ehPtr = 0;
+      const rH = phys.rPlus;
+      for (let i = 1; i <= EH_LAT_RINGS; i++) {
+        const theta = (i / (EH_LAT_RINGS + 1)) * Math.PI;
+        const y = rH * Math.cos(theta);
+        const rho = rH * Math.sin(theta);
+        for (let j = 0; j < EH_LON_SEGS; j++) {
+          const p0 = (j / EH_LON_SEGS) * Math.PI * 2;
+          const p1 = ((j + 1) / EH_LON_SEGS) * Math.PI * 2;
+          ehPositions[ehPtr++] = Math.cos(p0) * rho;
+          ehPositions[ehPtr++] = y;
+          ehPositions[ehPtr++] = Math.sin(p0) * rho;
+          ehPositions[ehPtr++] = Math.cos(p1) * rho;
+          ehPositions[ehPtr++] = y;
+          ehPositions[ehPtr++] = Math.sin(p1) * rho;
+        }
+      }
+      for (let j = 0; j < EH_LON_MERIDIANS; j++) {
+        const phi = (j / EH_LON_MERIDIANS) * Math.PI * 2;
+        const cosP = Math.cos(phi);
+        const sinP = Math.sin(phi);
+        for (let i = 0; i < EH_LAT_SEGS; i++) {
+          const t0 = (i / EH_LAT_SEGS) * Math.PI;
+          const t1 = ((i + 1) / EH_LAT_SEGS) * Math.PI;
+          ehPositions[ehPtr++] = rH * Math.sin(t0) * cosP;
+          ehPositions[ehPtr++] = rH * Math.cos(t0);
+          ehPositions[ehPtr++] = rH * Math.sin(t0) * sinP;
+          ehPositions[ehPtr++] = rH * Math.sin(t1) * cosP;
+          ehPositions[ehPtr++] = rH * Math.cos(t1);
+          ehPositions[ehPtr++] = rH * Math.sin(t1) * sinP;
+        }
+      }
+      ehWireGeo.attributes.position.needsUpdate = true;
+    }
+
     function updateAnatomyGeometry(phys) {
       const scaleCircle = (lineObj, newR) => {
         const posAttr = lineObj.geometry.attributes.position;
@@ -2821,18 +3302,631 @@
       });
     }
 
+    // Lense-Thirring Frame-Dragging Flow Inside the Kerr Ergosphere
+    const FRAME_DRAG_COUNT = 52;
+    const frameDragMat = createSoftPlasmaMaterial(0.74);
+    const frameDragInstanced = new THREE.InstancedMesh(particleGeo, frameDragMat, FRAME_DRAG_COUNT);
+    frameDragInstanced.frustumCulled = false;
+    ergosphereGroup.add(frameDragInstanced);
+
+    const frameDragData = [];
+    for (let i = 0; i < FRAME_DRAG_COUNT; i++) {
+      frameDragData.push({
+        phi0: Math.random() * Math.PI * 2,
+        cosTheta: (Math.random() - 0.5) * 1.25,
+        radialFrac: 0.22 + Math.random() * 0.65,
+        scale: 0.35 + Math.random() * 0.55
+      });
+    }
+
+    // Interactive Infalling Test Star / Probe (Gravitational Redshift, Time Dilation & Hills Limit TDE)
+    const PROBE_TRAIL_MAX = 150;
+    const PROBE_DEBRIS_COUNT = 44;
+    const probeGroup = new THREE.Group();
+    probeGroup.visible = false;
+    scene.add(probeGroup);
+
+    const probeCoreMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(1.0, 0.94, 0.78) },
+        uOpacity: { value: 0.96 }
+      },
+      vertexShader: `
+        varying float vFresnel;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vec3 vNorm = normalize(normalMatrix * normal);
+          vec3 vView = normalize(-mvPos.xyz);
+          vFresnel = pow(max(0.0, dot(vNorm, vView)), 2.0);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying float vFresnel;
+        void main() {
+          float alpha = vFresnel * uOpacity;
+          if (alpha < 0.004) discard;
+          gl_FragColor = vec4(uColor * (0.55 + 1.05 * vFresnel), alpha);
+        }
+      `,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const probeCoreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 22, 16), probeCoreMat);
+    probeGroup.add(probeCoreMesh);
+
+    const probeTrailPositions = new Float32Array(PROBE_TRAIL_MAX * 3);
+    const probeTrailGeo = new THREE.BufferGeometry();
+    probeTrailGeo.setAttribute('position', new THREE.BufferAttribute(probeTrailPositions, 3));
+    probeTrailGeo.setDrawRange(0, 0);
+    const probeTrailMat = new THREE.LineBasicMaterial({
+      color: 0xfcd34d,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false
+    });
+    const probeTrailLine = new THREE.Line(probeTrailGeo, probeTrailMat);
+    probeTrailLine.frustumCulled = false;
+    probeGroup.add(probeTrailLine);
+
+    const probeDebrisMat = createSoftPlasmaMaterial(0.86);
+    const probeDebrisInstanced = new THREE.InstancedMesh(particleGeo, probeDebrisMat, PROBE_DEBRIS_COUNT);
+    probeDebrisInstanced.frustumCulled = false;
+    probeGroup.add(probeDebrisInstanced);
+
+    const probeDebrisSeed = [];
+    for (let i = 0; i < PROBE_DEBRIS_COUNT; i++) {
+      probeDebrisSeed.push({
+        lead: (i / (PROBE_DEBRIS_COUNT - 1)) * 2.0 - 1.0, // -1 (trailing) to +1 (leading)
+        radialJitter: (Math.random() - 0.5) * 0.28,
+        yJitter: (Math.random() - 0.5) * 0.16,
+        scale: 0.35 + Math.random() * 0.65
+      });
+    }
+
+    const probeState = {
+      active: false,
+      frozen: false,
+      r: 16.5,
+      phi: -0.7,
+      tau: 0.0,
+      tObs: 0.0,
+      isTde: false,
+      rTidal: 0.0,
+      trailCount: 0,
+      trailAccDist: 0
+    };
+
+    const UP_AXIS = new THREE.Vector3(0, 1, 0);
+    const Z_AXIS = new THREE.Vector3(0, 0, 1);
+    const probeRadialDir = new THREE.Vector3();
+    const probeLastTrailPos = new THREE.Vector3();
+
+    function computeHillsTidalRadius(massSolar) {
+      // Sun-like test star: R_sun / (G M_sun / c^2) ≈ 4.7114e5; r_t / r_g = 471140 * M_solar^(-2/3)
+      return 471140.0 * Math.pow(Math.max(1.0, massSolar), -2.0 / 3.0);
+    }
+
+    function launchTestProbe() {
+      const massSolar = Math.pow(10, state.massLog);
+      const phys = computeKerrPhysics(massSolar, state.spin);
+      const rTidal = computeHillsTidalRadius(massSolar);
+
+      probeState.active = true;
+      probeState.frozen = false;
+      probeState.r = 16.5;
+      probeState.phi = -0.65;
+      probeState.tau = 0.0;
+      probeState.tObs = 0.0;
+      probeState.rTidal = rTidal;
+      probeState.isTde = rTidal > phys.rPlus * 1.15;
+      probeState.trailCount = 0;
+      probeState.trailAccDist = 0;
+
+      probeGroup.visible = true;
+      probeTrailGeo.setDrawRange(0, 0);
+      if (state.paused) state.paused = false;
+
+      syncProbeActionButtons();
+      updateTestProbe(0.0, phys);
+      wakeRenderLoop(2);
+    }
+
+    function clearTestProbe() {
+      probeState.active = false;
+      probeState.frozen = false;
+      probeGroup.visible = false;
+      const hud = document.getElementById('probe-hud');
+      if (hud) hud.classList.add('hidden');
+      syncProbeActionButtons();
+      wakeRenderLoop(1);
+    }
+
+    function syncProbeActionButtons() {
+      const clearBtn = document.getElementById('btn-clear-probe');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !probeState.active);
+      }
+    }
+
+    function updateProbeHudUI(rVal, redshiftZ, isFrozen) {
+      const hud = document.getElementById('probe-hud');
+      if (!hud) return;
+      if (!probeState.active) {
+        hud.classList.add('hidden');
+        return;
+      }
+      hud.classList.remove('hidden');
+
+      const dict = I18N[currentLang];
+      const regimeEl = document.getElementById('probe-regime-lbl');
+      const dotEl = document.getElementById('probe-status-dot');
+      if (isFrozen) {
+        regimeEl.textContent = dict.probeRegimeFrozen;
+        dotEl.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+      } else if (probeState.isTde) {
+        regimeEl.textContent = dict.probeRegimeTde;
+        dotEl.className = 'w-2 h-2 rounded-full bg-amber-300 shrink-0';
+      } else {
+        regimeEl.textContent = dict.probeRegimeHills;
+        dotEl.className = 'w-2 h-2 rounded-full bg-sky-400 shrink-0';
+      }
+
+      document.getElementById('probe-val-r').innerHTML = `${rVal.toFixed(2)} r<sub>g</sub>`;
+      document.getElementById('probe-val-z').textContent = redshiftZ > 99 ? '>99' : redshiftZ.toFixed(2);
+      document.getElementById('probe-val-time').textContent = `${probeState.tau.toFixed(1)} / ${probeState.tObs.toFixed(1)}`;
+    }
+
+    function updateTestProbe(dtSim, phys) {
+      if (!probeState.active) return;
+
+      const massSolar = Math.pow(10, state.massLog);
+      probeState.rTidal = computeHillsTidalRadius(massSolar);
+      probeState.isTde = probeState.rTidal > phys.rPlus * 1.15;
+
+      const horizonFloor = phys.rPlus + 0.018;
+      if (probeState.r < horizonFloor) probeState.r = horizonFloor;
+      const safeR = Math.max(horizonFloor, probeState.r);
+      const lapse = Math.sqrt(Math.max(0.0025, 1.0 - phys.rPlus / safeR));
+      const redshiftZ = Math.max(0.0, (1.0 / lapse) - 1.0);
+
+      if (dtSim > 0.0) {
+        probeState.tObs += dtSim;
+
+        if (!probeState.frozen) {
+          probeState.tau += dtSim * lapse;
+          const orbSign = phys.a >= 0 ? 1.0 : -1.0;
+          const omegaOrb = 2.4 / (Math.pow(safeR, 1.35) + phys.aAbs * 0.6);
+          const omegaFD = (2.0 * phys.a) / Math.pow(Math.max(1.2, safeR), 3.0);
+          // Coordinate angular & radial rates slow down by lapse near horizon
+          probeState.phi += (orbSign * omegaOrb + omegaFD) * dtSim * (0.25 + 0.75 * lapse);
+
+          const dr = -1.75 * Math.pow(16.5 / safeR, 0.30) * (lapse * lapse) * dtSim;
+          probeState.r = Math.max(horizonFloor, probeState.r + dr);
+
+          if (probeState.r <= phys.rPlus + 0.025 && lapse < 0.09) {
+            probeState.frozen = true;
+          }
+        }
+      }
+
+      const rNow = probeState.r;
+      const x = Math.cos(probeState.phi) * rNow;
+      const z = Math.sin(probeState.phi) * rNow;
+      const y = Math.sin(probeState.phi * 1.5) * 0.18 * Math.min(1.0, (rNow - phys.rPlus) / 4.0);
+
+      probeCoreMesh.position.set(x, y, z);
+      probeRadialDir.set(x, y, z).normalize();
+      probeCoreMesh.quaternion.setFromUnitVectors(Z_AXIS, probeRadialDir);
+
+      // Tidal spaghettification stretch when Hills criterion allows disruption outside horizon
+      let tideFactor = 0.0;
+      if (probeState.isTde) {
+        const rTideStart = Math.min(11.5, Math.max(phys.rPlus * 1.65, probeState.rTidal * 0.75));
+        if (rNow < rTideStart) {
+          tideFactor = THREE.MathUtils.clamp((rTideStart - rNow) / Math.max(0.5, rTideStart - phys.rPlus), 0.0, 1.0);
+        }
+      }
+      const stretchZ = 1.0 + 3.4 * tideFactor;
+      const squashXY = 1.0 / Math.sqrt(stretchZ);
+      probeCoreMesh.scale.set(squashXY, squashXY, stretchZ);
+
+      // Gravitational redshift color transition: warm white -> orange -> deep crimson -> dim
+      const zNorm = THREE.MathUtils.clamp(redshiftZ / 3.2, 0.0, 1.0);
+      const colR = THREE.MathUtils.lerp(1.0, 0.72, zNorm);
+      const colG = THREE.MathUtils.lerp(0.95, 0.12, Math.pow(zNorm, 0.75));
+      const colB = THREE.MathUtils.lerp(0.76, 0.04, Math.pow(zNorm, 0.5));
+      probeCoreMat.uniforms.uColor.value.setRGB(colR, colG, colB);
+      probeCoreMat.uniforms.uOpacity.value = THREE.MathUtils.lerp(0.98, 0.36, zNorm);
+      probeTrailMat.color.setRGB(colR, Math.max(0.22, colG), Math.max(0.08, colB));
+
+      // Update spiral trajectory ring-buffer
+      if (probeState.trailCount === 0) {
+        probeLastTrailPos.set(x, y, z);
+        probeTrailPositions[0] = x;
+        probeTrailPositions[1] = y;
+        probeTrailPositions[2] = z;
+        probeState.trailCount = 1;
+        probeTrailGeo.attributes.position.needsUpdate = true;
+        probeTrailGeo.setDrawRange(0, 1);
+      } else if (probeLastTrailPos.distanceToSquared(probeCoreMesh.position) > 0.035) {
+        if (probeState.trailCount < PROBE_TRAIL_MAX) {
+          const idx = probeState.trailCount * 3;
+          probeTrailPositions[idx] = x;
+          probeTrailPositions[idx + 1] = y;
+          probeTrailPositions[idx + 2] = z;
+          probeState.trailCount++;
+        } else {
+          probeTrailPositions.copyWithin(0, 3);
+          const last = (PROBE_TRAIL_MAX - 1) * 3;
+          probeTrailPositions[last] = x;
+          probeTrailPositions[last + 1] = y;
+          probeTrailPositions[last + 2] = z;
+        }
+        probeLastTrailPos.set(x, y, z);
+        probeTrailGeo.attributes.position.needsUpdate = true;
+        probeTrailGeo.setDrawRange(0, probeState.trailCount);
+      }
+
+      // Update TDE debris stream particles
+      probeDebrisInstanced.visible = tideFactor > 0.02;
+      if (probeDebrisInstanced.visible) {
+        const orbSign = phys.a >= 0 ? 1.0 : -1.0;
+        for (let i = 0; i < PROBE_DEBRIS_COUNT; i++) {
+          const d = probeDebrisSeed[i];
+          const arcSpan = tideFactor * (0.25 + 1.35 * tideFactor);
+          const phiD = probeState.phi + orbSign * d.lead * arcSpan;
+          const rD = Math.max(phys.rPlus + 0.02, rNow - d.lead * tideFactor * 0.85 + d.radialJitter * tideFactor);
+          const yD = y + d.yJitter * tideFactor;
+
+          dummyPos.set(Math.cos(phiD) * rD, yD, Math.sin(phiD) * rD);
+          dummyQuat.setFromAxisAngle(UP_AXIS, -phiD);
+          const fade = Math.max(0.1, (1.0 - Math.abs(d.lead) * 0.55) * tideFactor);
+          dummyScale.set(d.scale * fade * 0.55, d.scale * fade * 0.55, d.scale * fade * (1.1 + 1.4 * tideFactor));
+          dummyMatrix.compose(dummyPos, dummyQuat, dummyScale);
+          probeDebrisInstanced.setMatrixAt(i, dummyMatrix);
+
+          const dLapse = Math.sqrt(Math.max(0.0025, 1.0 - phys.rPlus / rD));
+          const dZ = THREE.MathUtils.clamp(((1.0 / dLapse) - 1.0) / 3.2, 0.0, 1.0);
+          dummyColor.setRGB(
+            THREE.MathUtils.lerp(1.0, 0.72, dZ),
+            THREE.MathUtils.lerp(0.86, 0.14, Math.pow(dZ, 0.75)),
+            THREE.MathUtils.lerp(0.55, 0.04, Math.pow(dZ, 0.5))
+          );
+          probeDebrisInstanced.setColorAt(i, dummyColor);
+        }
+        probeDebrisInstanced.instanceMatrix.needsUpdate = true;
+        if (probeDebrisInstanced.instanceColor) probeDebrisInstanced.instanceColor.needsUpdate = true;
+      }
+
+      updateProbeHudUI(rNow, redshiftZ, probeState.frozen);
+    }
+
     const dummyMatrix = new THREE.Matrix4();
     const dummyPos = new THREE.Vector3();
     const dummyQuat = new THREE.Quaternion();
     const dummyScale = new THREE.Vector3();
     const dummyColor = new THREE.Color();
 
+    // 3D Geodesic Light-Bending Rays (Consistent with GPU Effective-Potential Raymarcher)
+    const GEO_REF_PARAMS = [-7.5, -5.1, -2.8, 2.8, 5.1, 7.5];
+    const GEO_MAX_PTS = 150;
+    const geodesicGroup = new THREE.Group();
+    geodesicGroup.visible = state.geodesicRays;
+    scene.add(geodesicGroup);
+
+    const geoRayLines = [];
+    for (let i = 0; i <= GEO_REF_PARAMS.length; i++) {
+      const isInteractive = i === GEO_REF_PARAMS.length;
+      const buf = new Float32Array(GEO_MAX_PTS * 3);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(buf, 3));
+      geo.setDrawRange(0, 0);
+      const mat = new THREE.LineBasicMaterial({
+        color: isInteractive ? 0xfef08a : 0x38bdf8,
+        transparent: true,
+        opacity: isInteractive ? 0.96 : 0.56,
+        depthWrite: false
+      });
+      const line = new THREE.Line(geo, mat);
+      line.frustumCulled = false;
+      geodesicGroup.add(line);
+      geoRayLines.push({ line, geo, mat, buf, count: 0, isInteractive });
+    }
+
+    const geodesicPulseMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.95
+    });
+    const geodesicPulseMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), geodesicPulseMat);
+    geodesicGroup.add(geodesicPulseMesh);
+
+    let lastGeoSpin = NaN;
+    let lastGeoB = NaN;
+    let lastGeoRPlus = NaN;
+    let lastGeoFate = 'ring';
+
+    function tracePhotonRayCPU(bParam, phys, outBuf) {
+      let px = 24.0, py = 0.05, pz = bParam;
+      let vx = -1.0, vy = 0.0, vz = 0.0;
+
+      const lx = py * vz - pz * vy;
+      const ly = pz * vx - px * vz;
+      const lz = px * vy - py * vx;
+      const L2 = lx * lx + ly * ly + lz * lz;
+      const Lmag = Math.sqrt(Math.max(L2, 1e-6));
+      const spinAlign = Lmag > 1e-4 ? THREE.MathUtils.clamp(ly / Lmag, -1.0, 1.0) : 0.0;
+      const effSpin = THREE.MathUtils.clamp(0.42 * phys.a * spinAlign, -0.998, 0.998);
+      const rCrit = 2.0 * (1.0 + Math.cos((2.0 / 3.0) * Math.acos(-effSpin)));
+      const kerrCoupling = rCrit / 3.0;
+      const captureR = phys.rPlus * 1.01;
+
+      let count = 0;
+      outBuf[count * 3] = px;
+      outBuf[count * 3 + 1] = py;
+      outBuf[count * 3 + 2] = pz;
+      count++;
+
+      let captured = false;
+      let minR = Math.hypot(px, py, pz);
+
+      const smoothstepJs = (e0, e1, x) => {
+        const t = THREE.MathUtils.clamp((x - e0) / (e1 - e0), 0.0, 1.0);
+        return t * t * (3.0 - 2.0 * t);
+      };
+
+      for (let step = 0; step < GEO_MAX_PTS - 1; step++) {
+        const r = Math.hypot(px, py, pz);
+        if (r < minR) minR = r;
+        if (r <= captureR) {
+          captured = true;
+          break;
+        }
+        if (r > 28.0 && (px * vx + py * vy + pz * vz) > 0.0) {
+          break;
+        }
+
+        const speed = Math.hypot(vx, vy, vz);
+        const dsNear = THREE.MathUtils.clamp(0.14 * Math.max(0.3, r - captureR * 0.75), 0.06, 0.80);
+        const dsFar = THREE.MathUtils.clamp(0.24 * r, 0.50, 1.85);
+        const ds = THREE.MathUtils.lerp(dsNear, dsFar, smoothstepJs(6.0, 14.0, r));
+        const dl = ds / Math.max(speed, 1.0);
+
+        const r5 = Math.max(1e-4, Math.pow(r, 5));
+        const k = -3.0 * kerrCoupling * L2 / r5;
+        const ax = k * px, ay = k * py, az = k * pz;
+
+        const mvx = vx + ax * 0.5 * dl;
+        const mvy = vy + ay * 0.5 * dl;
+        const mvz = vz + az * 0.5 * dl;
+
+        px += mvx * dl;
+        py += mvy * dl;
+        pz += mvz * dl;
+
+        const rNext = Math.hypot(px, py, pz);
+        const rNext5 = Math.max(1e-4, Math.pow(rNext, 5));
+        const kNext = -3.0 * kerrCoupling * L2 / rNext5;
+        vx += 0.5 * (ax + kNext * px) * dl;
+        vy += 0.5 * (ay + kNext * py) * dl;
+        vz += 0.5 * (az + kNext * pz) * dl;
+
+        outBuf[count * 3] = px;
+        outBuf[count * 3 + 1] = py;
+        outBuf[count * 3 + 2] = pz;
+        count++;
+
+        if (rNext <= captureR) {
+          captured = true;
+          break;
+        }
+      }
+
+      const fate = captured ? 'captured' : (minR <= rCrit * 1.24 ? 'ring' : 'deflected');
+      return { count, fate };
+    }
+
+    function updateGeodesicFateBadge() {
+      const textEl = document.getElementById('geo-fate-text');
+      const dotEl = document.getElementById('geo-fate-dot');
+      if (!textEl || !dotEl) return;
+      const dict = I18N[currentLang];
+      if (lastGeoFate === 'captured') {
+        textEl.textContent = dict.geoFateCaptured;
+        dotEl.className = 'w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0';
+      } else if (lastGeoFate === 'ring') {
+        textEl.textContent = dict.geoFateRing;
+        dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
+      } else {
+        textEl.textContent = dict.geoFateDeflected;
+        dotEl.className = 'w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0';
+      }
+    }
+
+    function updateGeodesicRays(phys, force = false) {
+      if (!state.geodesicRays) return;
+      if (
+        !force &&
+        Math.abs(phys.a - lastGeoSpin) < 1e-4 &&
+        Math.abs(state.geodesicB - lastGeoB) < 1e-4 &&
+        Math.abs(phys.rPlus - lastGeoRPlus) < 1e-4
+      ) {
+        return;
+      }
+      lastGeoSpin = phys.a;
+      lastGeoB = state.geodesicB;
+      lastGeoRPlus = phys.rPlus;
+
+      for (let i = 0; i < geoRayLines.length; i++) {
+        const entry = geoRayLines[i];
+        const bVal = entry.isInteractive ? state.geodesicB : GEO_REF_PARAMS[i];
+        const res = tracePhotonRayCPU(bVal, phys, entry.buf);
+        entry.count = res.count;
+        entry.geo.attributes.position.needsUpdate = true;
+        entry.geo.setDrawRange(0, res.count);
+
+        if (entry.isInteractive) {
+          lastGeoFate = res.fate;
+          entry.mat.color.setHex(
+            res.fate === 'captured' ? 0xfda4af : (res.fate === 'ring' ? 0xfef08a : 0x7dd3fc)
+          );
+          geodesicPulseMat.color.copy(entry.mat.color);
+          updateGeodesicFateBadge();
+        } else {
+          entry.mat.color.setHex(
+            res.fate === 'captured' ? 0xf43f5e : (res.fate === 'ring' ? 0xfbbf24 : 0x38bdf8)
+          );
+        }
+      }
+    }
+
+    function updateGeodesicPulse(tSim) {
+      if (!state.geodesicRays) return;
+      const entry = geoRayLines[geoRayLines.length - 1];
+      if (!entry || entry.count < 2) {
+        geodesicPulseMesh.visible = false;
+        return;
+      }
+      geodesicPulseMesh.visible = true;
+      const u = ((tSim * 0.42) % 1.0) * (entry.count - 1);
+      const idx0 = Math.floor(u);
+      const idx1 = Math.min(entry.count - 1, idx0 + 1);
+      const frac = u - idx0;
+      const b = entry.buf;
+      geodesicPulseMesh.position.set(
+        THREE.MathUtils.lerp(b[idx0 * 3], b[idx1 * 3], frac),
+        THREE.MathUtils.lerp(b[idx0 * 3 + 1], b[idx1 * 3 + 1], frac),
+        THREE.MathUtils.lerp(b[idx0 * 3 + 2], b[idx1 * 3 + 2], frac)
+      );
+    }
+
+    // Synthetic Parameter Web Audio Sonification (Mute by Default, Zero External Assets)
+    const SpaceAudio = {
+      ctx: null,
+      master: null,
+      droneOsc: null,
+      subOsc: null,
+      spinOsc: null,
+      spinGain: null,
+      noiseFilter: null,
+      noiseGain: null,
+
+      ensureInit() {
+        if (this.ctx) return true;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+        try {
+          const ctx = new AudioCtx();
+          const master = ctx.createGain();
+          master.gain.value = 0.0001;
+          master.connect(ctx.destination);
+
+          const droneFilter = ctx.createBiquadFilter();
+          droneFilter.type = 'lowpass';
+          droneFilter.frequency.value = 145;
+          droneFilter.connect(master);
+
+          const droneOsc = ctx.createOscillator();
+          droneOsc.type = 'triangle';
+          droneOsc.frequency.value = 58;
+          const droneGain = ctx.createGain();
+          droneGain.gain.value = 0.48;
+          droneOsc.connect(droneGain);
+          droneGain.connect(droneFilter);
+          droneOsc.start();
+
+          const subOsc = ctx.createOscillator();
+          subOsc.type = 'sine';
+          subOsc.frequency.value = 29;
+          const subGain = ctx.createGain();
+          subGain.gain.value = 0.36;
+          subOsc.connect(subGain);
+          subGain.connect(master);
+          subOsc.start();
+
+          const spinOsc = ctx.createOscillator();
+          spinOsc.type = 'sine';
+          spinOsc.frequency.value = 116;
+          const spinGain = ctx.createGain();
+          spinGain.gain.value = 0.02;
+          spinOsc.connect(spinGain);
+          spinGain.connect(master);
+          spinOsc.start();
+
+          const bufLen = ctx.sampleRate * 2;
+          const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const noiseSrc = ctx.createBufferSource();
+          noiseSrc.buffer = noiseBuf;
+          noiseSrc.loop = true;
+
+          const noiseFilter = ctx.createBiquadFilter();
+          noiseFilter.type = 'bandpass';
+          noiseFilter.frequency.value = 340;
+          noiseFilter.Q.value = 1.6;
+
+          const noiseGain = ctx.createGain();
+          noiseGain.gain.value = 0.05;
+          noiseSrc.connect(noiseFilter);
+          noiseFilter.connect(noiseGain);
+          noiseGain.connect(master);
+          noiseSrc.start();
+
+          this.ctx = ctx;
+          this.master = master;
+          this.droneOsc = droneOsc;
+          this.subOsc = subOsc;
+          this.spinOsc = spinOsc;
+          this.spinGain = spinGain;
+          this.noiseFilter = noiseFilter;
+          this.noiseGain = noiseGain;
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
+
+      update(phys, camDist) {
+        if (!this.ctx) return;
+        if (this.ctx.state === 'suspended' && state.audioEnabled && !state.paused && !document.hidden) {
+          this.ctx.resume().catch(() => {});
+        }
+        const now = this.ctx.currentTime;
+        const active = state.audioEnabled && !state.paused && !document.hidden;
+        const targetMaster = active ? Math.max(0.0001, state.audioVolume * 0.24) : 0.0001;
+        this.master.gain.setTargetAtTime(targetMaster, now, 0.08);
+        if (!active) return;
+
+        const baseHz = THREE.MathUtils.clamp(70.0 - (state.massLog - 6.0) * 6.8, 34.0, 74.0);
+        this.droneOsc.frequency.setTargetAtTime(baseHz, now, 0.12);
+        this.subOsc.frequency.setTargetAtTime(baseHz * 0.5, now, 0.12);
+        this.spinOsc.frequency.setTargetAtTime(baseHz * (2.0 + 0.65 * phys.aAbs), now, 0.12);
+        this.spinGain.gain.setTargetAtTime(0.015 + 0.16 * phys.aAbs, now, 0.12);
+
+        const prox = THREE.MathUtils.clamp(34.0 / Math.max(8.0, camDist), 0.5, 2.2);
+        const jetBoost = state.jetEnabled ? state.jetPower * 160.0 : 0.0;
+        const cutoff = THREE.MathUtils.clamp(220.0 + state.diskIntensity * 140.0 * prox + jetBoost, 180.0, 980.0);
+        this.noiseFilter.frequency.setTargetAtTime(cutoff, now, 0.12);
+        const shimmerGain = THREE.MathUtils.clamp(0.02 + state.diskIntensity * 0.045 * prox + (state.jetEnabled ? 0.04 : 0.0), 0.01, 0.16);
+        this.noiseGain.gain.setTargetAtTime(shimmerGain, now, 0.12);
+      }
+    };
+
     function updateInstancedSystems(simTime, phys) {
       const showOrbiters = state.orbiters;
       const showJet = state.jetEnabled && state.jetPower > 0.02;
+      const showErgoFlow = state.ergosphere;
       orbiterInstanced.visible = showOrbiters;
       jetInstanced.visible = showJet;
-      if (!showOrbiters && !showJet) return;
+      frameDragInstanced.visible = showErgoFlow;
+      if (!showOrbiters && !showJet && !showErgoFlow) return;
 
       if (showOrbiters) {
         for (let i = 0; i < ORBITER_COUNT; i++) {
@@ -2893,6 +3987,42 @@
         jetInstanced.instanceMatrix.needsUpdate = true;
         if (jetInstanced.instanceColor) jetInstanced.instanceColor.needsUpdate = true;
       }
+
+      if (showErgoFlow) {
+        const a2 = phys.aAbs * phys.aAbs;
+        const spinActive = phys.aAbs >= 0.002;
+        for (let i = 0; i < FRAME_DRAG_COUNT; i++) {
+          const f = frameDragData[i];
+          const cosT = THREE.MathUtils.clamp(f.cosTheta, -0.78, 0.78);
+          const sinT = Math.sqrt(Math.max(0.05, 1.0 - cosT * cosT));
+          const rErgo = 1.0 + Math.sqrt(Math.max(0.0, 1.0 - a2 * cosT * cosT));
+          const gap = Math.max(0.0, rErgo - phys.rPlus);
+          const rLoc = phys.rPlus + 0.04 + gap * f.radialFrac;
+          const omegaFD = spinActive ? (2.1 * phys.a) / Math.pow(Math.max(1.05, rLoc), 2.2) : 0.0;
+          const phi = f.phi0 + simTime * omegaFD;
+
+          const x = Math.cos(phi) * rLoc * sinT;
+          const y = rLoc * cosT;
+          const z = Math.sin(phi) * rLoc * sinT;
+
+          dummyPos.set(x, y, z);
+          dummyQuat.setFromAxisAngle(UP_AXIS, -phi);
+          const streakLen = spinActive ? (0.85 + 1.35 * phys.aAbs) : 0.35;
+          const visScale = spinActive ? f.scale : f.scale * 0.65;
+          dummyScale.set(visScale * 0.28, visScale * 0.22, visScale * streakLen);
+          dummyMatrix.compose(dummyPos, dummyQuat, dummyScale);
+          frameDragInstanced.setMatrixAt(i, dummyMatrix);
+
+          if (spinActive) {
+            dummyColor.setRGB(0.55 + 0.25 * phys.aAbs, 0.62 + 0.22 * phys.aAbs, 1.0);
+          } else {
+            dummyColor.setRGB(0.38, 0.58, 0.88);
+          }
+          frameDragInstanced.setColorAt(i, dummyColor);
+        }
+        frameDragInstanced.instanceMatrix.needsUpdate = true;
+        if (frameDragInstanced.instanceColor) frameDragInstanced.instanceColor.needsUpdate = true;
+      }
     }
 
     // ===== BAGIAN: RENDER LOOP & UI SYNC =====
@@ -2937,6 +4067,62 @@
       target: 0.0,
       vel: 0.0
     };
+
+    const ORIGIN_VEC = new THREE.Vector3(0, 0, 0);
+    const camTour = {
+      active: false,
+      mode: 'sweep',
+      phase: 0.0,
+      radius: 34.0,
+      polar: Math.PI / 2 - (3.8 * Math.PI / 180),
+      azimuth: 0.0
+    };
+
+    function restoreBaseFov() {
+      const baseFov = getResponsiveFov(camera.aspect);
+      if (Math.abs(camera.fov - baseFov) > 0.05) {
+        camera.fov = baseFov;
+        camera.updateProjectionMatrix();
+      }
+    }
+
+    function updateCamTourUI() {
+      const btnToggle = document.getElementById('btn-tour-toggle');
+      if (btnToggle) {
+        btnToggle.setAttribute('aria-pressed', String(camTour.active));
+        btnToggle.textContent = camTour.active ? 'ON' : 'OFF';
+        btnToggle.classList.toggle('accent-on', camTour.active);
+        btnToggle.classList.toggle('text-white', camTour.active);
+        btnToggle.classList.toggle('border-white/40', camTour.active);
+      }
+      document.querySelectorAll('.tour-mode-btn').forEach((btn) => {
+        const active = btn.dataset.tourMode === camTour.mode;
+        btn.classList.toggle('accent-on', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('ios-pill-active', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+    }
+
+    function setAutoTour(active, mode = camTour.mode) {
+      camTour.mode = mode;
+      if (active) {
+        syncSpringFromCamera();
+        camSpring.active = false;
+        camTour.radius = camSpring.radius;
+        camTour.polar = camSpring.polar;
+        camTour.azimuth = camSpring.azimuth;
+        camTour.phase = 0.0;
+        camTour.active = true;
+        if (mode !== 'assist') restoreBaseFov();
+        if (state.paused) state.paused = false;
+        wakeRenderLoop(2);
+      } else {
+        camTour.active = false;
+        restoreBaseFov();
+      }
+      updateCamTourUI();
+    }
 
     function setCameraTilt(dir, immediate = false) {
       let val = 0;
@@ -2996,6 +4182,7 @@
     }
 
     function springToElevation(elevDeg) {
+      if (camTour.active) setAutoTour(false);
       if (!camSpring.active) {
         syncSpringFromCamera();
         camSpring.targetRadius = camSpring.radius;
@@ -3016,6 +4203,7 @@
     }
 
     function nudgeCameraZoom(factor) {
+      if (camTour.active) setAutoTour(false);
       if (!camSpring.active) {
         syncSpringFromCamera();
         camSpring.targetRadius = camSpring.radius;
@@ -3039,6 +4227,7 @@
     }
 
     function springRecenterCamera() {
+      if (camTour.active) setAutoTour(false);
       const p = PRESETS[state.presetId] || PRESETS.sgra;
       syncSpringFromCamera();
       const targetPos = new THREE.Vector3(...p.camPos);
@@ -3079,6 +4268,7 @@
       const fpsEl = document.getElementById('fps-counter');
 
       const isTrulyIdle = state.paused && !cameraMoving && !camSpring.active && !camRoll.active && dampingFramesLeft <= 0 && !needsRender && rafId === null;
+      SpaceAudio.update(computeKerrPhysics(Math.pow(10, state.massLog), state.spin), camera.position.length());
 
       btnPlayPause.setAttribute('aria-pressed', String(state.paused));
       iconPause.classList.toggle('hidden', state.paused);
@@ -3173,6 +4363,51 @@
           syncSimulationFromState();
           schedulePersistState();
         }
+      } else if (camTour.active && !state.paused) {
+        const dtT = Math.min(0.05, dt * state.timeSpeed);
+        camTour.phase += dtT;
+        const orbSign = state.spin < 0 ? -1.0 : 1.0;
+        let targetElevDeg = 8.0;
+        let targetRadius = 32.0;
+
+        if (camTour.mode === 'sweep') {
+          camTour.azimuth -= orbSign * dtT * 0.24;
+          targetElevDeg = 4.0 + 9.5 * (0.5 + 0.5 * Math.sin(camTour.phase * 0.45));
+          targetRadius = 30.5 + 4.5 * Math.cos(camTour.phase * 0.30);
+        } else if (camTour.mode === 'dive') {
+          camTour.azimuth -= orbSign * dtT * 0.28;
+          targetElevDeg = 4.5 + 66.0 * (0.5 + 0.5 * Math.sin(camTour.phase * 0.36));
+          targetRadius = 26.5 + 7.5 * Math.cos(camTour.phase * 0.36);
+        } else if (camTour.mode === 'assist') {
+          const u = camTour.phase * 0.45;
+          const swing = 0.5 - 0.5 * Math.cos(u);
+          const whip = Math.pow(swing, 2.2);
+          camTour.azimuth -= orbSign * dtT * (0.14 + 0.72 * whip);
+          targetRadius = THREE.MathUtils.lerp(44.0, 13.5, whip);
+          targetElevDeg = THREE.MathUtils.lerp(18.0, 5.2, whip) + 2.5 * Math.sin(u * 0.5);
+
+          const baseFov = getResponsiveFov(camera.aspect);
+          const fovBoost = (camera.aspect >= 1.0 ? 4.8 : 2.5) * whip;
+          const nextFov = Math.min(75.0, baseFov + fovBoost);
+          if (Math.abs(camera.fov - nextFov) > 0.04) {
+            camera.fov = nextFov;
+            camera.updateProjectionMatrix();
+          }
+        } else {
+          camTour.azimuth -= orbSign * dtT * 0.34;
+          targetElevDeg = 16.5 + 3.2 * Math.sin(camTour.phase * 0.50);
+          targetRadius = 16.5 + 2.2 * Math.sin(camTour.phase * 0.35);
+        }
+
+        const targetPolar = Math.PI / 2 - THREE.MathUtils.degToRad(targetElevDeg);
+        const lerpAlpha = Math.min(1.0, dtT * 3.8);
+        camTour.radius = THREE.MathUtils.lerp(camTour.radius, targetRadius, lerpAlpha);
+        camTour.polar = THREE.MathUtils.lerp(camTour.polar, targetPolar, lerpAlpha);
+        controls.target.lerp(ORIGIN_VEC, Math.min(1.0, dtT * 4.0));
+        camera.position.setFromSphericalCoords(camTour.radius, camTour.polar, camTour.azimuth).add(controls.target);
+        isUpdatingControls = true;
+        controls.update();
+        isUpdatingControls = false;
       } else {
         isUpdatingControls = true;
         controls.update();
@@ -3207,6 +4442,15 @@
 
       const phys = computeKerrPhysics(Math.pow(10, state.massLog), state.spin);
       updateInstancedSystems(simTime, phys);
+      if (state.geodesicRays) {
+        updateGeodesicRays(phys);
+        updateGeodesicPulse(simTime);
+      }
+      if (probeState.active) {
+        updateTestProbe(state.paused ? 0.0 : dt * state.timeSpeed, phys);
+      }
+      updateEhtPassUniforms();
+      SpaceAudio.update(phys, camera.position.length());
 
       composer.render();
       if (recState.active) {
@@ -3338,8 +4582,27 @@
 
       // Update 3D Lines
       anatomyGroup.visible = state.anatomy;
+      ergosphereGroup.visible = state.ergosphere;
+      geodesicGroup.visible = state.geodesicRays;
       flammGrid.visible = state.flamm;
       updateAnatomyGeometry(phys);
+      updateErgosphereGeometry(phys);
+      updateGeodesicRays(phys);
+      if (state.geodesicRays) {
+        updateGeodesicPulse(simTime);
+        updateGeodesicFateBadge();
+      }
+      updateEhtPassUniforms();
+      SpaceAudio.update(phys, camera.position.length());
+
+      const ehtBadge = document.getElementById('eht-badge');
+      if (ehtBadge) {
+        ehtBadge.classList.toggle('hidden', !state.ehtMode);
+        ehtBadge.classList.toggle('flex', state.ehtMode);
+      }
+      if (probeState.active) {
+        updateTestProbe(0.0, phys);
+      }
 
       // Update HUD Header & Telemetry
       const massFormatted = formatScientificMass(massSolar);
@@ -3400,9 +4663,20 @@
       document.getElementById('chk-jet').checked = state.jetEnabled;
       document.getElementById('chk-lensing').checked = state.lensing;
       document.getElementById('chk-anatomy').checked = state.anatomy;
+      document.getElementById('chk-ergosphere').checked = state.ergosphere;
+      document.getElementById('chk-geodesic').checked = state.geodesicRays;
+      document.getElementById('geodesic-panel').classList.toggle('hidden', !state.geodesicRays);
+      setSliderVal('slider-geodesic-b', state.geodesicB);
+      document.getElementById('lbl-geodesic-b').innerHTML = `${state.geodesicB.toFixed(2)} r<sub>g</sub>`;
       document.getElementById('chk-orbiters').checked = state.orbiters;
       document.getElementById('chk-flamm').checked = state.flamm;
+      document.getElementById('chk-eht').checked = state.ehtMode;
+      document.getElementById('chk-audio').checked = state.audioEnabled;
+      document.getElementById('audio-vol-row').classList.toggle('hidden', !state.audioEnabled);
+      setSliderVal('slider-audio-vol', state.audioVolume);
+      document.getElementById('lbl-audio-vol').textContent = `${Math.round(state.audioVolume * 100)}%`;
       document.getElementById('chk-fpscap').checked = state.fpsCap60;
+      updateCamTourUI();
 
       // Sync Doppler Mode Segmented Buttons
       const btnDopCin = document.getElementById('btn-doppler-cinematic');
@@ -3469,7 +4743,13 @@
       if (resetDisplay) {
         state.jetEnabled = Boolean(p.defaultJet);
         state.dopplerFull = p.dopplerFull;
+        state.ehtMode = false;
+        state.ergosphere = false;
+        state.geodesicRays = false;
+        state.geodesicB = 5.25;
         state.timeSpeed = 1.0;
+        clearTestProbe();
+        setAutoTour(false);
         setCameraTilt(p.defaultTilt ? 1 : 0, false);
         springRecenterCamera();
       }
@@ -3629,6 +4909,17 @@
       });
     });
 
+    document.getElementById('btn-tour-toggle').addEventListener('click', () => {
+      setAutoTour(!camTour.active);
+    });
+
+    document.querySelectorAll('.tour-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.tourMode || 'sweep';
+        setAutoTour(true, mode);
+      });
+    });
+
     document.getElementById('btn-cam-tilt').addEventListener('click', () => {
       cycleCameraTilt();
       syncSimulationFromState();
@@ -3777,6 +5068,32 @@
       schedulePersistState();
     });
 
+    document.getElementById('chk-ergosphere').addEventListener('change', (e) => {
+      state.ergosphere = e.target.checked;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('chk-geodesic').addEventListener('change', (e) => {
+      state.geodesicRays = e.target.checked;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('slider-geodesic-b').addEventListener('input', (e) => {
+      state.geodesicB = parseFloat(e.target.value);
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    const stepGeodesicB = (delta) => {
+      state.geodesicB = THREE.MathUtils.clamp(Math.round((state.geodesicB + delta) * 100) / 100, 1.0, 11.0);
+      syncSimulationFromState();
+      schedulePersistState();
+    };
+    document.getElementById('btn-geo-b-minus').addEventListener('click', () => stepGeodesicB(-0.15));
+    document.getElementById('btn-geo-b-plus').addEventListener('click', () => stepGeodesicB(0.15));
+
     document.getElementById('chk-orbiters').addEventListener('change', (e) => {
       state.orbiters = e.target.checked;
       syncSimulationFromState();
@@ -3787,6 +5104,38 @@
       state.flamm = e.target.checked;
       syncSimulationFromState();
       schedulePersistState();
+    });
+
+    document.getElementById('chk-eht').addEventListener('change', (e) => {
+      state.ehtMode = e.target.checked;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('chk-audio').addEventListener('change', (e) => {
+      const wantOn = e.target.checked;
+      if (wantOn && !SpaceAudio.ensureInit()) {
+        state.audioEnabled = false;
+      } else {
+        state.audioEnabled = wantOn;
+      }
+      syncSimulationFromState();
+    });
+
+    document.getElementById('slider-audio-vol').addEventListener('input', (e) => {
+      state.audioVolume = parseFloat(e.target.value);
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('btn-drop-probe').addEventListener('click', () => {
+      launchTestProbe();
+    });
+    document.getElementById('btn-clear-probe').addEventListener('click', () => {
+      clearTestProbe();
+    });
+    document.getElementById('btn-probe-hud-clear').addEventListener('click', () => {
+      clearTestProbe();
     });
 
     document.getElementById('chk-fpscap').addEventListener('change', (e) => {
@@ -3981,6 +5330,35 @@
           syncSimulationFromState();
           schedulePersistState();
           break;
+        case 'KeyE':
+          e.preventDefault();
+          state.ehtMode = !state.ehtMode;
+          syncSimulationFromState();
+          schedulePersistState();
+          break;
+        case 'KeyP':
+          e.preventDefault();
+          launchTestProbe();
+          break;
+        case 'KeyG':
+          e.preventDefault();
+          state.geodesicRays = !state.geodesicRays;
+          syncSimulationFromState();
+          schedulePersistState();
+          break;
+        case 'KeyM':
+          e.preventDefault();
+          if (!state.audioEnabled && !SpaceAudio.ensureInit()) {
+            state.audioEnabled = false;
+          } else {
+            state.audioEnabled = !state.audioEnabled;
+          }
+          syncSimulationFromState();
+          break;
+        case 'KeyA':
+          e.preventDefault();
+          setAutoTour(!camTour.active);
+          break;
         case 'Digit1':
         case 'Digit2':
         case 'Digit3':
@@ -4003,6 +5381,7 @@
 
     // Wake on OrbitControls interaction even while paused; stop completely once damping settles
     controls.addEventListener('start', () => {
+      if (camTour.active) setAutoTour(false);
       camSpring.active = false;
       cameraMoving = true;
       wakeRenderLoop(10);
@@ -4021,6 +5400,7 @@
 
     // Suspend completely when browser tab is hidden; wake on return
     document.addEventListener('visibilitychange', () => {
+      SpaceAudio.update(computeKerrPhysics(Math.pow(10, state.massLog), state.spin), camera.position.length());
       if (!document.hidden) {
         wakeRenderLoop(1);
       }
@@ -4667,8 +6047,13 @@
         if (typeof saved.dopplerFull === 'boolean') state.dopplerFull = saved.dopplerFull;
         if (typeof saved.lensing === 'boolean') state.lensing = saved.lensing;
         if (typeof saved.anatomy === 'boolean') state.anatomy = saved.anatomy;
+        if (typeof saved.ergosphere === 'boolean') state.ergosphere = saved.ergosphere;
+        if (typeof saved.geodesicRays === 'boolean') state.geodesicRays = saved.geodesicRays;
+        if (typeof saved.geodesicB === 'number') state.geodesicB = THREE.MathUtils.clamp(saved.geodesicB, 1.0, 11.0);
         if (typeof saved.orbiters === 'boolean') state.orbiters = saved.orbiters;
         if (typeof saved.flamm === 'boolean') state.flamm = saved.flamm;
+        if (typeof saved.ehtMode === 'boolean') state.ehtMode = saved.ehtMode;
+        if (typeof saved.audioVolume === 'number') state.audioVolume = THREE.MathUtils.clamp(saved.audioVolume, 0.05, 1.0);
         if (typeof saved.ssaa2x === 'boolean') state.ssaa2x = saved.ssaa2x;
         if (typeof saved.camTilt === 'boolean') state.camTilt = saved.camTilt ? 1 : 0;
         else if (typeof saved.camTilt === 'number') state.camTilt = saved.camTilt > 0 ? 1 : (saved.camTilt < 0 ? -1 : 0);
