@@ -41,22 +41,27 @@ A zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr super
 
 ### 🔦 Custom GLSL ES 3.00 Relativistic Raymarching
 - **Spin-Coupled Verlet Geodesic Integrator:** Traces photon paths with an effective-potential approximation and moderate Kerr D-shape shadow coupling (`0.42 * uSpin * spinAlign`) aligned consistently with the 3D jet axis and metric contours, complementing the exact analytical Kerr metric readouts.
-- **Winding-Free Accretion Disk & Photon Sub-Ring:** Resolves equatorial `y = 0` disk intersections at sub-step precision using winding-free dual-band orbital filaments (staying clean and crisp even at `2.0×-3.0×` simulation speed), smooth outer radial tapering, and a softened inner photon sub-ring (`rCrit * 1.008`) properly occluded by the foreground disk.
+- **Winding-Free Accretion Disk & Photon Sub-Ring:** Resolves equatorial `y = 0` disk intersections with a C1-continuous Verlet sub-step and interpolated ray velocity (`diskVel`) to eliminate step-boundary creases, using winding-free dual-band orbital filaments (staying clean and crisp even at `2.0×-3.0×` simulation speed), smooth outer radial tapering, and a softened inner photon sub-ring (`rCrit * 1.008`) properly occluded by the foreground disk.
 - **Doppler Beaming & Polar Jets:** Switch between **Cinematic (DNGR)** (mild Doppler attenuation matching *Interstellar*) and **Relativistic `g³·⁵`** Doppler brightness profiles, and toggle optional collimated polar relativistic jets with an adjustable power fader.
 - **Cube-Face UV Lensed Starfield:** Renders a three-layer pinpoint starfield and galactic dust band using cube-face UV coordinates to eliminate voxel artifacts.
 
-### 🧭 3D Metric Overlays & Spacetime Geometry
+### 🧭 3D Metric Overlays, Ergosphere & Relativistic Experiments
 - **Horizon & Critical Orbit Contours:** Toggleable 3D line overlays showing the event horizon, photon sphere, and ISCO boundaries directly around the raymarched shadow.
+- **3D Kerr Ergosphere & Frame-Dragging:** Toggleable Boyer-Lindquist static-limit wireframe (`r_ergo(theta)`) paired with an inner `r_+` reference sphere and 52 instanced Lense-Thirring plasma flow particles driven by signed Kerr spin `a*`.
+- **3D Geodesic Photon Rays (`G`):** Toggleable 3D trajectory visualizer plotting 6 reference photon paths plus 1 interactive ray with a moving photon pulse, `Impact Parameter (b)` slider (`1.0-11.0 r_g`), and fate readout (`Captured`, `Photon Ring`, or `Deflected`), using the same spin-coupled effective-potential approximation as the GPU raymarcher.
+- **Interactive Test Star / Probe (`P`):** Launches an infalling test star showing gravitational redshift, coordinate time dilation (proper time `tau` halts when frozen at the horizon), dynamic Hills Limit behavior (`TDE Spaghettification` on smaller SMBHs vs `Direct Capture` above the Hills limit), and a floating telemetry card.
 - **Orbiting Clumps & Plasma Knots:** Instanced plasma clumps and orbiting test matter scaled to local gravitational radii (`r_g`).
 - **Flamm's Paraboloid:** Toggleable 3D wireframe overlay illustrating the static Schwarzschild equatorial spatial curvature slice (`a* = 0`, `r >= R_s`) at constant coordinate time.
 
-### ⚡ WebGL2 Pipeline, Anti-Aliasing & Power Management
+### ⚡ WebGL2 Pipeline, EHT Mode, Anti-Aliasing & Power Management
+- **EHT `230 GHz` Observation Mode (`E`):** Toggleable 2-pass separable 13-tap Gaussian beam convolution (`ShaderPass`) with an `afmhot` false-color colormap (off by default, captured by the built-in video recorder). Illustrates beam-convolved resolution relative to shadow scale rather than full Fourier `u-v` interferometric reconstruction.
 - **Photon-Shell-Aware 5-Sample RGSS:** Runs a single call-site 5-sample rotated-grid supersampling loop with Karis perceptual tone-space averaging triggered adaptively along shadow edges, photon rings (`-0.998` through `+0.998`), and steep brightness gradients, keeping thin inner rings smooth on both desktop and mobile screens.
 - **Adaptive AA & Mobile Desktop-Site Optimization:** Supports lazy-instantiated `SSAARenderPass` (`SSAA 2x`), `SMAAPass`, and half-resolution `UnrealBloomPass` inside `EffectComposer`. Pairs `MSAA 4x + SMAAPass` on desktop Chromium/Safari, uses `SMAAPass` on Firefox and Mobile Desktop-Site viewports (across all browsers), and enforces a mobile pixel-budget cap in `getTargetPixelRatio()` to keep frame rates smooth.
 - **Async Compilation & Idle Sleep:** Compiles shaders asynchronously via `renderer.compileAsync` behind a startup loader overlay, offers a `60 FPS` power-saver cap, and drops to `0 FPS` idle sleep whenever the simulation is paused or the browser tab is hidden.
 
-### 🎛️ Camera Controls, Video Recorder, HUD & Persistence
-- **Camera Dock & 3-Way Cinematic Tilt (`T`):** Includes four quick elevation angles (**Equator 3.8°**, **EHT 17°**, **Oblique 45°**, **Polar 85°**), hold-to-zoom **Zoom In / Zoom Out** buttons, spring-bounce recentering (`R`), a 3-state **22° Camera Tilt** cycle (`0°` / `+22°` Right / `-22°` Left), an expandable mobile Speed Dial FAB, and responsive portrait FOV scaling.
+### 🎛️ Camera Controls, Auto-Tour, Audio, Video Recorder & HUD
+- **Camera Dock, 3-Way Tilt (`T`) & Auto-Tour (`A`):** Includes four quick elevation angles (**Equator 3.8°**, **EHT 17°**, **Oblique 45°**, **Polar 85°**), hold-to-zoom **Zoom In / Zoom Out** buttons, spring-bounce recentering (`R`), a 3-state **22° Camera Tilt** cycle (`0°` / `+22°` Right / `-22°` Left), a 4-mode **Cinematic Auto-Tour** (`Sweep`, `Dive`, `Ring`, and Ranger-style `Assist` slingshot with spherical interpolation and auto-yield on manual input), an expandable mobile Speed Dial FAB, and responsive portrait FOV scaling.
+- **Web Audio Spacetime Sonification (`M`):** Procedural Web Audio API synthesis (muted by default, zero external audio assets) mapping black hole mass, spin, disk/jet activity, and camera proximity into a subtle sub-bass drone and filtered plasma shimmer, fading out automatically on pause or tab hide (audio is not muxed into `REC` video exports).
 - **Built-In Canvas Video Recorder (`REC`):** Uses hardware-friendly WebCodecs (`VideoEncoder` + `VideoFrame`) with lazy-loaded `mp4-muxer` (`fastStart: 'in-memory'`) and automatic `MediaRecorder` fallback to export standard MP4 recordings (or WebM via fallback when MP4 encoding is unavailable) in **Full Screen**, **16:9 (`1920×1080`)**, or **9:16 (`1080×1920`)** at `30` or `60 FPS`, complete with local `YYYYMMDD-HHMMSS` timestamped filenames and live crop guides.
 - **Clear Obsidian Crystal Glass UI & Ergonomic Sliders:** Uses pitch-black clear obsidian glass (`backdrop-filter: blur(18px) saturate(185%)`) with pure frosted crystal-white active highlights, spring-animated modals and popovers, custom SVG header emblems tailored to each SMBH preset, a collapsible inspector panel that adapts into a mobile bottom sheet below `1024 px` (with portrait desktop-site sizing), distraction-free Zen Mode (`H`), magnetic snap detents (`0.000` Spin and `1.0×` rates), `−` / `+` fine-step buttons, clickable spin ticks, and double-tap/double-click single-slider reset.
 - **Bilingual Support & Local Persistence:** Instant **EN / ID** language switching stored synchronously in `localStorage`, paired with automatic simulation state persistence in IndexedDB (`SMBH_RelativisticLab_DB`).
@@ -75,6 +80,11 @@ A zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr super
 | `R` | Recenter camera with spring-bounce animation |
 | `+` / `-` | Zoom In / Zoom Out |
 | `J` | Toggle Polar Relativistic Jet |
+| `E` | Toggle EHT `230 GHz` Observation Mode |
+| `P` | Drop Test Star / Probe (TDE / Redshift) |
+| `G` | Toggle 3D Geodesic Photon Rays |
+| `M` | Toggle Web Audio Spacetime Sonification |
+| `A` | Toggle Cinematic Camera Auto-Tour |
 | `1` - `8` | Switch SMBH preset (`Sgr A*`, `Cen A`, `M87*`, `TON 618`, `Phoenix A*`, `M31*`, `OJ 287`, `Gargantua`) |
 
 ---
@@ -96,7 +106,7 @@ Because the app loads **Three.js `0.169.0`** via ES Module `importmap` (`esm.sh`
 
 ## 🛠️ Tech Stack & References
 
-- **Rendering & Video:** WebGL2, Three.js (`v0.169.0`), `EffectComposer`, `RenderPass`, `SSAARenderPass`, `SMAAPass`, `UnrealBloomPass`, `OutputPass`, custom GLSL ES 3.00 shaders, WebCodecs (`VideoEncoder`), and `mp4-muxer` (`v5.1.3`).
+- **Rendering & Video:** WebGL2, Three.js (`v0.169.0`), `EffectComposer`, `RenderPass`, `SSAARenderPass`, `SMAAPass`, `UnrealBloomPass`, `OutputPass`, `ShaderPass`, custom GLSL ES 3.00 shaders, Web Audio API, WebCodecs (`VideoEncoder`), and `mp4-muxer` (`v5.1.3`).
 - **UI & Storage:** Tailwind CSS CDN, clear obsidian crystal glass styling with frosted-white accents, `localStorage` (`smbh_lang`), and IndexedDB (`SMBH_RelativisticLab_DB`).
 - **Scientific References:**
   - Bardeen, J. M., Press, W. H., & Teukolsky, S. A. (1972): Kerr ISCO & circular orbit equations.
