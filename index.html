@@ -65,12 +65,12 @@
     };
   </script>
 
-  <!-- Three.js 0.169.0 Import Map (WebGL2 + Post-Processing) -->
+  <!-- Three.js 0.187.0 Import Map (WebGL2 + Post-Processing) -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://esm.sh/three@0.169.0",
-        "three/addons/": "https://esm.sh/three@0.169.0/examples/jsm/"
+        "three": "https://esm.sh/three@0.187.0",
+        "three/addons/": "https://esm.sh/three@0.187.0/examples/jsm/"
       }
     }
   </script>
@@ -2351,9 +2351,10 @@
       }
 
       // Half-resolution optical halation matching DNGR Gargantua bloom without GPU overload
+      // Strength 0.125 on Three.js r187 matches the look of 0.34 on r169 (blur kernel was rewritten in r187)
       bloomPass = new UnrealBloomPass(
         new THREE.Vector2(Math.max(1, Math.floor(rtWidth * 0.5)), Math.max(1, Math.floor(rtHeight * 0.5))),
-        0.34,
+        0.125,
         0.58,
         0.85
       );
