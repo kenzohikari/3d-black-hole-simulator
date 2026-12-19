@@ -1,7 +1,7 @@
 # 🕳️ 3D Supermassive Black Hole Simulator (WebGL2)
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0A84FF?style=flat-square&logo=github)](https://kenzohikari.github.io/3d-black-hole-simulator/)
-![Three.js](https://img.shields.io/badge/Three.js-v0.169.0-111827?style=flat-square&logo=threedotjs&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-v0.187.0-111827?style=flat-square&logo=threedotjs&logoColor=white)
 ![WebGL2](https://img.shields.io/badge/WebGL2-GLSL%20ES%203.00%20%2B%20RGSS-0284C7?style=flat-square&logo=webgl&logoColor=white)
 ![Zero Build](https://img.shields.io/badge/Zero--Build-Single%20HTML-6366F1?style=flat-square&logo=html5&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Tailwind%20Glass%20HUD-0EA5E9?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -91,7 +91,7 @@ A zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr super
 
 ## 🚀 Running Locally
 
-Because the app loads **Three.js `0.169.0`** via ES Module `importmap` (`esm.sh`) and Tailwind CSS via CDN, no build step or package installation is needed:
+Because the app loads **Three.js `0.187.0`** via ES Module `importmap` (`esm.sh`) and Tailwind CSS via CDN, no build step or package installation is needed:
 
 1. Download or clone this repository.
 2. Serve the directory over HTTP (required for ES Modules and IndexedDB):
@@ -106,7 +106,7 @@ Because the app loads **Three.js `0.169.0`** via ES Module `importmap` (`esm.sh`
 
 ## 🛠️ Tech Stack & References
 
-- **Rendering & Video:** WebGL2, Three.js (`v0.169.0`), `EffectComposer`, `RenderPass`, `SSAARenderPass`, `SMAAPass`, `UnrealBloomPass`, `OutputPass`, `ShaderPass`, custom GLSL ES 3.00 shaders, Web Audio API, WebCodecs (`VideoEncoder`), and `mp4-muxer` (`v5.1.3`).
+- **Rendering & Video:** WebGL2, Three.js (`v0.187.0`), `EffectComposer`, `RenderPass`, `SSAARenderPass`, `SMAAPass`, `UnrealBloomPass`, `OutputPass`, `ShaderPass`, custom GLSL ES 3.00 shaders, Web Audio API, WebCodecs (`VideoEncoder`), and `mp4-muxer` (`v5.1.3`).
 - **UI & Storage:** Tailwind CSS CDN, clear obsidian crystal glass styling with frosted-white accents, `localStorage` (`smbh_lang`), and IndexedDB (`SMBH_RelativisticLab_DB`).
 - **Scientific References:**
   - Bardeen, J. M., Press, W. H., & Teukolsky, S. A. (1972): Kerr ISCO & circular orbit equations.
