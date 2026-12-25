@@ -14,8 +14,8 @@
   <meta property="og:url" content="https://kenzohikari.github.io/3d-black-hole-simulator/" />
   <meta property="og:title" content="3D Supermassive Black Hole Simulator" />
   <meta property="og:description" content="Zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 8 presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*, Andromeda M31*, OJ 287, Gargantua) and bilingual EN/ID HUD." />
-  <meta property="og:image" content="https://kenzohikari.github.io/3d-black-hole-simulator/assets/preview.png" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image" content="https://kenzohikari.github.io/3d-black-hole-simulator/assets/preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Sagittarius A* relativistic accretion disk and Kerr black hole shadow simulated in WebGL2" />
@@ -25,7 +25,7 @@
   <meta name="twitter:url" content="https://kenzohikari.github.io/3d-black-hole-simulator/" />
   <meta name="twitter:title" content="3D Supermassive Black Hole Simulator" />
   <meta name="twitter:description" content="Zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 8 presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*, Andromeda M31*, OJ 287, Gargantua) and bilingual EN/ID HUD." />
-  <meta name="twitter:image" content="https://kenzohikari.github.io/3d-black-hole-simulator/assets/preview.png" />
+  <meta name="twitter:image" content="https://kenzohikari.github.io/3d-black-hole-simulator/assets/preview.jpg" />
   <meta name="twitter:image:alt" content="Sagittarius A* relativistic accretion disk and Kerr black hole shadow simulated in WebGL2" />
 
   <!-- Synchronous Language Pre-Init (Zero Flicker via localStorage) -->
@@ -676,7 +676,7 @@
       </div>
     </div>
 
-    <!-- Right Controls: Unified AA Pill/Toggle, EN/ID Toggle, REC, Refs, Fullscreen, Zen -->
+    <!-- Right Controls: Unified AA Pill/Toggle, EN/ID Toggle, REC, Screenshot, Refs, Fullscreen, Zen -->
     <div class="w-full sm:w-auto ml-auto flex items-center gap-1 sm:gap-1.5 flex-nowrap sm:flex-wrap justify-end pointer-events-auto">
       <!-- Unified Anti-Aliasing Status & SSAA 2x Toggle -->
       <button
@@ -712,6 +712,21 @@
       >
         <span id="rec-btn-dot" class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0 transition-transform"></span>
         <span class="hidden sm:inline">REC</span>
+      </button>
+
+      <!-- Screenshot PNG Button (Shortcut: S) -->
+      <button
+        id="btn-screenshot"
+        type="button"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-full w-[38px] h-[38px] sm:w-auto sm:h-auto sm:px-2.5 lg:px-3.5 sm:py-2 sm:min-h-[42px] text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 border border-white/10 shrink-0"
+        title="Screenshot PNG (S)"
+        aria-label="Screenshot PNG"
+      >
+        <svg class="w-4 h-4 text-slate-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h2.5l1.8-2.2h7.4L17.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+          <circle cx="12" cy="13.5" r="3.4" />
+        </svg>
+        <span class="hidden sm:inline" data-i18n="btnScreenshot">Foto</span>
       </button>
 
       <!-- Scientific Reference & Keyboard Shortcuts Modal Button -->
@@ -1606,6 +1621,7 @@
         recSaved: 'Video tersimpan!',
         recUnsupported: 'Browser ini belum mendukung perekaman MediaRecorder.',
         recError: 'Gagal merekam video. Coba ganti rasio atau FPS.',
+        btnScreenshot: 'Foto',
         modalTitle: 'Referensi Ilmiah, Persamaan Metrik & Batasan Model',
         modalHTML: `
           <div class="space-y-3">
@@ -1657,6 +1673,7 @@
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">G</span><span class="font-sans text-slate-300">Berkas Foton 3D</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">M</span><span class="font-sans text-slate-300">Audio Sonifikasi</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">A</span><span class="font-sans text-slate-300">Tur Kamera</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">S</span><span class="font-sans text-slate-300">Screenshot Wallpaper</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">1 – 8</span><span class="font-sans text-slate-300">Ganti Preset SMBH (Sgr A* · Cen A · M87* · TON 618 · Phx A* · M31* · OJ 287 · Gargantua)</span></div>
               </div>
             </div>
@@ -1731,6 +1748,7 @@
         recSaved: 'Video saved!',
         recUnsupported: 'MediaRecorder canvas capture is unsupported in this browser.',
         recError: 'Recording failed. Try another ratio or FPS.',
+        btnScreenshot: 'Photo',
         modalTitle: 'Scientific References, Metric Equations & Model Scope',
         modalHTML: `
           <div class="space-y-3">
@@ -1782,6 +1800,7 @@
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">G</span><span class="font-sans text-slate-300">3D Photon Rays</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">M</span><span class="font-sans text-slate-300">Space Audio</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">A</span><span class="font-sans text-slate-300">Auto-Tour</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">S</span><span class="font-sans text-slate-300">Screenshot Wallpaper</span></div>
                 <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">1 – 8</span><span class="font-sans text-slate-300">Switch SMBH Preset (Sgr A* · Cen A · M87* · TON 618 · Phx A* · M31* · OJ 287 · Gargantua)</span></div>
               </div>
             </div>
@@ -1881,6 +1900,7 @@
         defaultJet: false,
         regime: 0,
         dopplerFull: false,
+        bloom: { strength: 0.080, radius: 0.36, threshold: 1.80 },
         badge: 'RIAF · 230 GHz',
         dist: { id: '27.000 ly', en: '27,000 ly' },
         tempBaseK: 6.0e9,
@@ -1901,6 +1921,7 @@
         defaultJet: false,
         regime: 0,
         dopplerFull: true,
+        bloom: { strength: 0.090, radius: 0.34, threshold: 1.75 },
         badge: 'RIAF + LIMB JET',
         dist: { id: '12,4 Juta ly', en: '12.4 Mly' },
         tempBaseK: 8.0e9,
@@ -1921,6 +1942,7 @@
         defaultJet: false,
         regime: 0,
         dopplerFull: true,
+        bloom: { strength: 0.100, radius: 0.34, threshold: 1.70 },
         badge: 'RIAF/MAD + JET',
         dist: { id: '54,8 Juta ly', en: '54.8 Mly' },
         tempBaseK: 1.0e10,
@@ -1941,6 +1963,7 @@
         defaultJet: false,
         regime: 1,
         dopplerFull: true,
+        bloom: { strength: 0.095, radius: 0.30, threshold: 1.85 },
         badge: 'QUASAR THIN DISK',
         dist: { id: '10,4 Miliar ly (z=2,22)', en: '10.4 Gly (z=2.22)' },
         tempBaseK: 2.8e4,
@@ -1961,6 +1984,7 @@
         defaultJet: false,
         regime: 0,
         dopplerFull: true,
+        bloom: { strength: 0.105, radius: 0.34, threshold: 1.65 },
         badge: 'UMBH · RIAF/JET',
         dist: { id: '5,8 Miliar ly (z=0,60)', en: '5.8 Gly (z=0.60)' },
         tempBaseK: 5.0e9,
@@ -1981,6 +2005,7 @@
         defaultJet: false,
         regime: 0,
         dopplerFull: false,
+        bloom: { strength: 0.070, radius: 0.36, threshold: 1.90 },
         badge: 'RIAF · QUIESCENT',
         dist: { id: '2,54 Juta ly', en: '2.54 Mly' },
         tempBaseK: 4.0e9,
@@ -2001,6 +2026,7 @@
         defaultJet: false,
         regime: 0,
         dopplerFull: true,
+        bloom: { strength: 0.110, radius: 0.32, threshold: 1.70 },
         badge: 'BLAZAR · PRIMARY',
         dist: { id: '3,5 Miliar ly (z=0,31)', en: '3.5 Gly (z=0.31)' },
         tempBaseK: 3.2e4,
@@ -2022,6 +2048,7 @@
         defaultTilt: true,
         regime: 0,
         dopplerFull: false,
+        bloom: { strength: 0.125, radius: 0.36, threshold: 1.60 },
         badge: 'FICTIONAL · DNGR',
         dist: { id: '~10 Miliar ly (Fiksi)', en: '~10 Gly (Sci-Fi)' },
         tempBaseK: 4500,
@@ -2298,6 +2325,15 @@
       ehtPassV.uniforms.uTexelStep.value.set(0.0, stepPx / rtH);
     }
 
+    // Per-preset bloom exposure profile (model assumption, compressed luminosity mapping).
+    // Radius stays near-constant (same camera optics); strength/threshold carry the source class.
+    function applyBloomProfile(preset) {
+      if (!bloomPass || !preset || !preset.bloom) return;
+      bloomPass.strength = preset.bloom.strength;
+      bloomPass.radius = preset.bloom.radius;
+      bloomPass.threshold = preset.bloom.threshold;
+    }
+
     function rebuildAntiAliasingPipeline() {
       const width = window.innerWidth;
       const height = window.innerHeight;
@@ -2352,12 +2388,14 @@
 
       // Half-resolution optical halation matching DNGR Gargantua bloom without GPU overload
       // Strength 0.125 on Three.js r187 matches the look of 0.34 on r169 (blur kernel was rewritten in r187)
+      // Constructor values are the Gargantua anchor fallback; per-preset profile applied right after.
       bloomPass = new UnrealBloomPass(
         new THREE.Vector2(Math.max(1, Math.floor(rtWidth * 0.5)), Math.max(1, Math.floor(rtHeight * 0.5))),
         0.125,
-        0.58,
-        0.85
+        0.36,
+        1.60
       );
+      applyBloomProfile(PRESETS[state.presetId]);
       composer.addPass(bloomPass);
 
       outputPass = new OutputPass();
@@ -2822,12 +2860,12 @@
 
         // Seamless Inner Photon Sub-Ring anchored onto shadow rim (eliminates dark valley gap)
         if (!captured && uLensing && uDiskIntensity > 0.01 && fgRingVisibility > 0.01) {
-          float ringWidth = max(0.115, 0.078 * rCrit);
+          float ringWidth = max(0.065, 0.042 * rCrit);
           float subRing = exp(-pow((minRReached - rCrit * 1.008) / ringWidth, 2.0));
           vec3 ringTint = (uRegime == 1)
             ? vec3(0.76, 0.91, 1.00)
             : blackbodyColor(1.30, uDopplerFull, uRegime);
-          accumColor += transmittance * fgRingVisibility * ringTint * subRing * 0.38 * uDiskIntensity;
+          accumColor += transmittance * fgRingVisibility * ringTint * subRing * 0.58 * uDiskIntensity;
         }
 
         // Lensed Background Celestial Sphere
@@ -4033,6 +4071,7 @@
     let rafId = null;
     let isInitialized = false;
     let needsRender = true;
+    let pendingScreenshot = false;
     let cameraMoving = false;
     let isUpdatingControls = false;
     let dampingFramesLeft = 0;
@@ -4457,6 +4496,10 @@
       if (recState.active) {
         blitRecorderFrame(now);
       }
+      if (pendingScreenshot) {
+        pendingScreenshot = false;
+        captureScreenshotFrame();
+      }
 
       const startupLoader = document.getElementById('startup-loader');
       if (startupLoader && !startupLoader.classList.contains('opacity-0')) {
@@ -4580,6 +4623,7 @@
       bhUniforms.uDopplerFull.value = state.dopplerFull;
       bhUniforms.uLensing.value = state.lensing;
       bhUniforms.uTint.value.set(...preset.tint);
+      applyBloomProfile(preset);
 
       // Update 3D Lines
       anatomyGroup.visible = state.anatomy;
@@ -5263,7 +5307,7 @@
       }
     });
 
-    // Global Keyboard Shortcuts (Space, F, C, H, R, J, T, 1-8, Esc)
+    // Global Keyboard Shortcuts (Space, F, C, H, R, J, T, S, 1-8, Esc)
     const PRESET_ORDER = ['sgra', 'cena', 'm87', 'ton618', 'phxa', 'm31', 'oj287', 'gargantua'];
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -5360,6 +5404,10 @@
           e.preventDefault();
           setAutoTour(!camTour.active);
           break;
+        case 'KeyS':
+          e.preventDefault();
+          takeScreenshot();
+          break;
         case 'Digit1':
         case 'Digit2':
         case 'Digit3':
@@ -5409,9 +5457,10 @@
 
     // ===== BAGIAN: CANVAS VIDEO RECORDER =====
     // =========================================================================
-    // CANVAS VIDEO RECORDER (Full / 16:9 FHD / 9:16 Reels FHD, 30 / 60 FPS)
+    // CANVAS VIDEO RECORDER (Full / 16:9 FHD / 9:16 Reels FHD, 30 / 60 FPS) & SCREENSHOT PNG
     // =========================================================================
     const btnRec = document.getElementById('btn-rec');
+    const btnScreenshot = document.getElementById('btn-screenshot');
     const recBtnDot = document.getElementById('rec-btn-dot');
     const recPopover = document.getElementById('rec-popover');
     const btnCloseRec = document.getElementById('btn-close-rec');
@@ -5581,6 +5630,42 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    // Screenshot PNG: capture inside animate() right after composer.render(),
+    // because preserveDrawingBuffer is off and the buffer clears after compositing.
+    let screenshotBusy = false;
+    function takeScreenshot() {
+      if (screenshotBusy || pendingScreenshot || !canvas.width || !canvas.height) return;
+      screenshotBusy = true;
+      btnScreenshot.disabled = true;
+      btnScreenshot.classList.add('opacity-50');
+      pendingScreenshot = true;
+      wakeRenderLoop(1);
+    }
+
+    function captureScreenshotFrame() {
+      try {
+        const shot = document.createElement('canvas');
+        shot.width = canvas.width;
+        shot.height = canvas.height;
+        const shotCtx = shot.getContext('2d');
+        if (!shotCtx) throw new Error('2D context unavailable');
+        shotCtx.fillStyle = '#02040a';
+        shotCtx.fillRect(0, 0, shot.width, shot.height);
+        shotCtx.drawImage(canvas, 0, 0);
+        const fileName = `smbh-${state.presetId}-${shot.width}x${shot.height}-${formatRecTimestamp()}.png`;
+        shot.toBlob((blob) => {
+          if (blob) triggerVideoDownload(blob, fileName);
+          screenshotBusy = false;
+          btnScreenshot.disabled = false;
+          btnScreenshot.classList.remove('opacity-50');
+        }, 'image/png');
+      } catch (_) {
+        screenshotBusy = false;
+        btnScreenshot.disabled = false;
+        btnScreenshot.classList.remove('opacity-50');
+      }
     }
 
     function updateRecUI() {
@@ -5978,6 +6063,7 @@
       }
     }
 
+    btnScreenshot.addEventListener('click', takeScreenshot);
     btnRec.addEventListener('click', (e) => {
       e.stopPropagation();
       if (recPopoverOpen) closeRecPopover();
