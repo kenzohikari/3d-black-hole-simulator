@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
+  <!-- ===== BAGIAN: HEAD, META & IMPORTMAP ===== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>3D Supermassive Black Hole Simulator</title>
@@ -414,6 +415,97 @@
       top: var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px));
       bottom: auto;
     }
+
+    /* Perf Pill: FPS + frame interval (mobile, desktop-site, narrow desktop) */
+    #perf-pill {
+      left: max(12px, var(--safe-left));
+      top: var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px));
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      background: rgba(5, 8, 15, 0.72);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      transition: top 0.36s var(--spring-ease), transform 0.36s var(--spring-ease), opacity 0.24s ease;
+    }
+    #btn-ssaa, #btn-lang {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 639px) {
+      /* True-mobile nav row: spread edge to edge so it aligns with the
+         title pill above and the perf pill below, instead of clustering
+         right with the leftover space piled up on the left. */
+      #top-hud > div:last-child {
+        justify-content: space-between;
+        gap: 3px !important;
+      }
+      #btn-ssaa, #btn-lang {
+        height: 36px;
+        min-height: 36px;
+        padding-top: 0;
+        padding-bottom: 0;
+        padding-left: 8px;
+        padding-right: 8px;
+        font-size: 11px;
+      }
+      #btn-ssaa {
+        gap: 5px;
+      }
+      #btn-lang {
+        letter-spacing: 0;
+      }
+      #btn-rec, #btn-screenshot, #btn-refs, #btn-fullscreen, #btn-zen {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+      }
+    }
+    @media (max-width: 360px) {
+      #top-hud > div:last-child {
+        gap: 2px !important;
+      }
+      #btn-ssaa, #btn-lang {
+        height: 32px;
+        min-height: 32px;
+        padding-left: 6px;
+        padding-right: 6px;
+        font-size: 10px;
+      }
+      #btn-rec, #btn-screenshot, #btn-refs, #btn-fullscreen, #btn-zen {
+        width: 32px;
+        height: 32px;
+      }
+    }
+    body.probe-active #perf-pill {
+      top: calc(var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px)) + 96px);
+    }
+    .hud-hidden #perf-pill {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px) scale(0.98);
+    }
+    #btn-ssaa[aria-disabled="true"] {
+      cursor: default;
+    }
+    #btn-ssaa[aria-disabled="true"]:active {
+      transform: none;
+    }
+    @media (min-width: 1024px) and (pointer: fine) and (hover: hover) {
+      #perf-pill {
+        left: auto;
+        right: max(16px, var(--safe-right));
+      }
+      body.probe-active #perf-pill {
+        top: var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px));
+      }
+    }
+    @media (min-width: 1280px) and (pointer: fine) and (hover: hover) {
+      #perf-pill {
+        display: none;
+      }
+    }
+
     @media (min-width: 1024px) and (pointer: fine) and (hover: hover) {
       #eht-badge {
         left: 50%;
@@ -684,10 +776,10 @@
         type="button"
         aria-pressed="false"
         class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-full px-2.5 sm:px-2.5 lg:px-3.5 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[42px] text-xs font-mono font-medium flex items-center gap-1.5 sm:gap-2 text-slate-200 border border-white/10"
-        title="Toggle SSAA 2x Supersampling (Disables MSAA when active)"
+        title="Anti-aliasing status. SSAA 2x is only available on desktop Chromium."
       >
         <span id="ssaa-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400 transition-colors"></span>
-        <span id="aa-mode-text" class="hidden sm:inline">MSAA 4x</span>
+        <span id="aa-mode-text">AA·MSAA 4x</span>
         <span id="ssaa-pill-tag" class="text-[10px] font-sans font-semibold px-2 py-0.5 rounded-full bg-white/[0.08] text-slate-300">SSAA 2x</span>
       </button>
 
@@ -698,7 +790,7 @@
         class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-full px-2.5 sm:px-2.5 lg:px-3.5 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[42px] min-w-[38px] sm:min-w-[42px] text-xs font-mono font-semibold tracking-wide text-slate-200 border border-white/10"
         title="Switch Language / Ganti Bahasa"
       >
-        ID · EN
+        ID·EN
       </button>
 
       <!-- Canvas Video Recorder Popover Toggle -->
@@ -777,6 +869,15 @@
       </button>
     </div>
   </header>
+
+  <!-- PERF PILL (FPS + Frame Interval) -->
+  <div
+    id="perf-pill"
+    class="fixed z-20 pointer-events-none rounded-full px-2.5 py-1 border border-white/15 text-[11px] font-mono tabular-nums text-slate-200"
+    aria-hidden="true"
+  >
+    <span id="perf-fps">60 FPS</span><span class="text-slate-500"> · </span><span id="perf-ms">16.7 ms</span><span id="perf-cap" class="text-slate-400"> · CAP</span>
+  </div>
 
   <!-- EHT 230 GHz OBSERVATION BADGE -->
   <div
@@ -944,7 +1045,7 @@
       <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
         <div class="flex items-center justify-between text-[10px] text-slate-400">
           <span>R<sub>s</sub></span>
-          <span data-i18n="lblRsShort">Horizon</span>
+          <span data-i18n="lblRsShort" class="truncate">Schwarzschild</span>
         </div>
         <div id="val-rs" class="text-sm font-mono font-semibold text-slate-100 mt-0.5 truncate">0.085 AU</div>
       </div>
@@ -972,13 +1073,13 @@
       <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
         <div class="flex items-center justify-between text-[10px] text-slate-400">
           <span>η<sub>NT</sub></span>
-          <span data-i18n="lblEffShort">Efisiensi</span>
+          <span data-i18n="lblEffShort">Model NT</span>
         </div>
         <div id="val-eff" class="text-sm font-mono font-semibold text-slate-100 mt-0.5">15.58%</div>
       </div>
       <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
         <div class="flex items-center justify-between text-[10px] text-slate-400">
-          <span>T<sub>eff</sub></span>
+          <span id="lbl-temp-symbol">T<sub>e</sub></span>
           <span data-i18n="lblTempShort">Emisi</span>
         </div>
         <div id="val-temp" class="text-sm font-mono font-semibold text-slate-100 mt-0.5 truncate">~6.0×10⁹ K</div>
@@ -987,13 +1088,14 @@
 
     <!-- Legend for 3D Metric Contours -->
     <div id="telemetry-legend" class="pt-1.5 border-t border-white/[0.08] space-y-1 text-xs text-slate-400">
-      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-sky-400 rounded"></span><span>r<sub>+</sub> Event Horizon</span></div>
-      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-indigo-400 rounded"></span><span>r<sub>E</sub> Ergosphere (2 r<sub>g</sub>)</span></div>
-      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-amber-400 rounded"></span><span>r<sub>ph</sub> Critical Photon Orbit</span></div>
-      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-emerald-400 rounded"></span><span>r<sub>ISCO</sub> Innermost Stable Orbit</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-sky-400 rounded"></span><span data-i18n="legendHorizon">r+ Horizon Peristiwa</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-indigo-400 rounded"></span><span data-i18n="legendErgo">rE Ergosfer (2 rg)</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-amber-400 rounded"></span><span data-i18n="legendPhoton">rph Orbit Foton Kritis</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-emerald-400 rounded"></span><span data-i18n="legendIsco">rISCO Orbit Stabil Terdalam</span></div>
     </div>
   </aside>
 
+  <!-- ===== BAGIAN: INSPECTOR CONTROL PANEL ===== -->
   <!-- INSPECTOR CONTROL PANEL (Precision Observatory Dock / Mobile Bottom Sheet) -->
   <aside id="inspector-panel" class="ios-glass z-20 flex flex-col overflow-clip sheet-collapsed">
     <!-- Sheet Header / Drag Handle -->
@@ -1459,7 +1561,7 @@
         class="cam-view-btn spring-btn py-1.5 px-3 rounded-full text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.08] transition-all text-left"
         data-i18n="camEht"
       >
-        EHT 17°
+        Elevasi 17°
       </button>
       <button
         id="btn-cam-oblique"
@@ -1559,9 +1661,13 @@
         btnReset: 'Reset',
         telemetryTitle: 'Telemetri Metrik',
         lblSpinRegime: 'Rezim Spin',
-        lblRsShort: 'Horizon',
-        lblEffShort: 'Efisiensi',
+        lblRsShort: 'Schwarzschild',
+        lblEffShort: 'Model NT',
         lblTempShort: 'Emisi',
+        legendHorizon: 'r+ Horizon Peristiwa',
+        legendErgo: 'rE Ergosfer (2 rg)',
+        legendPhoton: 'rph Orbit Foton Kritis',
+        legendIsco: 'rISCO Orbit Stabil Terdalam',
         panelControls: 'Kontrol Simulasi',
         tabPhysics: 'Fisika & Metrik',
         tabDisplay: 'Tampilan & GPU',
@@ -1572,7 +1678,7 @@
         ctrlSpeed: 'Laju Waktu Simulasi',
         secCamAngle: 'Sudut View Kamera',
         camEquator: 'Ekuator 3.8°',
-        camEht: 'EHT 17°',
+        camEht: 'Elevasi 17°',
         camOblique: 'Serong 45°',
         camPolar: 'Kutub 85°',
         camTilt: 'Miring 22° (Interstellar)',
@@ -1642,7 +1748,7 @@
               <ul class="list-disc pl-5 space-y-1.5">
                 <li><strong>Sagittarius A* (4,30 × 10⁶ M☉):</strong> Rezim RIAF/ADAF (plasma tipis optis, puncak sub-mm 230 GHz; GRAVITY 2023 & EHT 2022). Orbit S2 berada di ~1.400 Rₛ sehingga digantikan gugus uji lokal 6–22 r₉.</li>
                 <li><strong>Centaurus A (5,5 × 10⁷ M☉):</strong> Pangkal jet parabolik bertepi terang (<em>edge-brightened</em>, EHT 2021). Pita debu NGC 5128 berskala kiloparsec jauh di luar tampilan horizon.</li>
-                <li><strong>M87* (6,5 × 10⁹ M☉):</strong> Rezim RIAF/MAD dengan kemiringan ~17° menuju Bumi (EHT 2019/2024).</li>
+                <li><strong>M87* (6,5 × 10⁹ M☉):</strong> Rezim RIAF/MAD; sumbu jet teramati ~17° terhadap garis pandang Bumi, sedangkan kamera render berada pada elevasi 17° di atas bidang piringan (inklinasi ~73°) (EHT 2019/2024).</li>
                 <li><strong>TON 618 (4,07 × 10¹⁰ M☉):</strong> Kuasar hiper-terang (<em>z</em> = 2,219) dengan piringan tipis Shakura–Sunyaev UV/biru-putih (Ge et al. 2019).</li>
                 <li><strong>Phoenix A* (~2,0 × 10¹⁰ M☉):</strong> Estimasi moderat; batas atas kalorimetri ~10¹¹ M☉ (Brockamp et al. 2016) melampaui batas fragmentasi piringan tipis King (2016).</li>
                 <li><strong>Andromeda / M31* (~1,4 × 10⁸ M☉):</strong> Inti galaksi spiral besar terdekat (~2,54 juta ly; Bender et al. 2005) dalam rezim RIAF sangat tenang. Nukleus ganda P1/P2 merupakan cakram bintang eksentrik berskala parsek, bukan dua lubang hitam.</li>
@@ -1654,7 +1760,7 @@
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
               <h3 class="text-slate-100 font-semibold text-sm mb-1.5">3. Metodologi Render WebGL2 &amp; Batasan Model</h3>
-              <p>Telemetri metrik (r₊, rₚₕ, rᵢₛcₒ, η) dihitung secara analitis eksak dari persamaan Kerr. Untuk menjaga 60 FPS di browser, raymarcher GPU mengintegrasikan geodesik menggunakan aproksimasi potensial efektif dengan kopling D-shape spin (0,42·a*·spinAlign), interpolasi sub-langkah pada horizon, serta <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> yang aktif adaptif di tepi bayangan, cincin foton, &amp; gradien terang. <em>Paraboloid Flamm</em> menampilkan irisan spasial ekuator Schwarzschild statis (<em>a* = 0, r ≥ Rₛ</em>), sementara <em>Ergosfer 3D</em> memplot batas statis Boyer–Lindquist r_ergo(θ) di koordinat ruang datar (lebih kecil dari bayangan tampak akibat pelensaan gravitasi). <em>Berkas Foton Geodesik 3D</em> memakai aproksimasi potensial efektif berkopling spin yang sama (eksak pada a* = 0). <em>Mode Teleskop EHT</em> menerapkan konvolusi Gaussian 2D &amp; palet <em>afmhot</em> di ruang citra sebagai ilustrasi resolusi beam relatif terhadap bayangan (secara observasional baru Sgr A* &amp; M87* yang teresolusi ~20 μas). Eksperimen <em>Bintang Uji / TDE</em> menskalakan ukuran visual bintang dengan faktor lapse efektif √(1 − r₊/r) dan kriteria Hills Limit (waktu proper τ berhenti saat membeku di horizon), <em>Tur Kamera Assist</em> adalah koreografi tracking berulang terinspirasi manuver gravity assist / efek Oberth di luar horizon (bukan solver roket penuh), sedangkan <em>Sonifikasi Web Audio</em> merupakan pemetaan parameter sintetis (tidak ikut terekam dalam ekspor video REC).</p>
+              <p>Telemetri metrik (r₊, rₚₕ, rᵢₛcₒ, η) dihitung secara analitis eksak dari persamaan Kerr. Untuk menjaga 60 FPS di browser, raymarcher GPU mengintegrasikan geodesik menggunakan aproksimasi potensial efektif dengan kopling D-shape spin (0,30·a*·spinAlign), interpolasi sub-langkah pada horizon, serta <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> yang aktif adaptif di tepi bayangan, cincin foton, &amp; gradien terang. <em>Paraboloid Flamm</em> menampilkan irisan spasial ekuator Schwarzschild statis (<em>a* = 0, r ≥ Rₛ</em>), sementara <em>Ergosfer 3D</em> memplot batas statis Boyer–Lindquist r_ergo(θ) di koordinat ruang datar (lebih kecil dari bayangan tampak akibat pelensaan gravitasi). <em>Berkas Foton Geodesik 3D</em> memakai aproksimasi potensial efektif berkopling spin yang sama (eksak pada a* = 0). <em>Mode Teleskop EHT</em> menerapkan konvolusi Gaussian 2D &amp; palet <em>afmhot</em> di ruang citra sebagai ilustrasi resolusi beam relatif terhadap bayangan (secara observasional baru Sgr A* &amp; M87* yang teresolusi ~20 μas). Eksperimen <em>Bintang Uji / TDE</em> menskalakan ukuran visual bintang dengan faktor lapse efektif √(1 − r₊/r) dan kriteria Hills Limit (waktu proper τ berhenti saat membeku di horizon), <em>Tur Kamera Assist</em> adalah koreografi tracking berulang terinspirasi manuver gravity assist / efek Oberth di luar horizon (bukan solver roket penuh), sedangkan <em>Sonifikasi Web Audio</em> merupakan pemetaan parameter sintetis (tidak ikut terekam dalam ekspor video REC).</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
@@ -1686,9 +1792,13 @@
         btnReset: 'Reset',
         telemetryTitle: 'Metric Telemetry',
         lblSpinRegime: 'Spin Regime',
-        lblRsShort: 'Horizon',
-        lblEffShort: 'Efficiency',
+        lblRsShort: 'Schwarzschild',
+        lblEffShort: 'NT model',
         lblTempShort: 'Emission',
+        legendHorizon: 'r+ Event Horizon',
+        legendErgo: 'rE Ergosphere (2 rg)',
+        legendPhoton: 'rph Critical Photon Orbit',
+        legendIsco: 'rISCO Innermost Stable Orbit',
         panelControls: 'Simulation Controls',
         tabPhysics: 'Physics & Metric',
         tabDisplay: 'Display & GPU',
@@ -1699,7 +1809,7 @@
         ctrlSpeed: 'Simulation Time Rate',
         secCamAngle: 'Camera View Angle',
         camEquator: 'Equator 3.8°',
-        camEht: 'EHT 17°',
+        camEht: 'Elevation 17°',
         camOblique: 'Oblique 45°',
         camPolar: 'Polar 85°',
         camTilt: 'Tilt 22° (Interstellar)',
@@ -1769,7 +1879,7 @@
               <ul class="list-disc pl-5 space-y-1.5">
                 <li><strong>Sagittarius A* (4.30 × 10⁶ M☉):</strong> RIAF/ADAF regime (optically thin sub-mm 230 GHz; GRAVITY 2023 & EHT 2022). Star S2's pericenter lies at ~1,400 Rₛ, so local test clumps at 6–22 r₉ are plotted.</li>
                 <li><strong>Centaurus A (5.5 × 10⁷ M☉):</strong> Edge-brightened parabolic jet launch zone resolved by EHT 2021. NGC 5128's kiloparsec dust lane lies far outside this horizon view.</li>
-                <li><strong>M87* (6.5 × 10⁹ M☉):</strong> RIAF/MAD accretion flow at ~17° viewing inclination (EHT 2019/2024).</li>
+                <li><strong>M87* (6.5 × 10⁹ M☉):</strong> RIAF/MAD accretion flow; the observed jet axis is ~17° from Earth's line of sight, while the render camera sits at 17° elevation above the disk plane (inclination ~73°) (EHT 2019/2024).</li>
                 <li><strong>TON 618 (4.07 × 10¹⁰ M☉):</strong> Hyper-luminous quasar (<em>z</em> = 2.219) with thin UV/blue-white Shakura–Sunyaev disk (Ge et al. 2019).</li>
                 <li><strong>Phoenix A* (~2.0 × 10¹⁰ M☉):</strong> Moderate estimate; the ~10¹¹ M☉ calorimetric bound (Brockamp et al. 2016) exceeds the King (2016) thin-disk fragmentation limit.</li>
                 <li><strong>Andromeda / M31* (~1.4 × 10⁸ M☉):</strong> Nearest major spiral galactic core (~2.54 Mly; Bender et al. 2005) in a very quiescent RIAF state. Its P1/P2 double nucleus is a parsec-scale eccentric stellar disk, not a binary black hole.</li>
@@ -1781,7 +1891,7 @@
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
               <h3 class="text-slate-100 font-semibold text-sm mb-1.5">3. WebGL2 Rendering &amp; Model Scope</h3>
-              <p>Metric readouts (r₊, rₚₕ, rᵢₛcₒ, η) are computed analytically from exact Kerr equations. To sustain 60 FPS in the browser, the GPU raymarcher integrates photon paths via a spin-coupled effective-potential approximation (0.42·a*·spinAlign D-shape coupling), exact sub-step horizon interpolation, and <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> triggered adaptively along shadow rims, photon rings, and steep brightness gradients. <em>Flamm's Paraboloid</em> depicts a static Schwarzschild equatorial spatial slice (<em>a* = 0, r ≥ Rₛ</em>), while the <em>3D Ergosphere</em> plots the Boyer–Lindquist static limit r_ergo(θ) in flat coordinates (smaller than the gravitationally lensed shadow). <em>3D Geodesic Photon Rays</em> use the same spin-coupled effective-potential approximation (exact at a* = 0). <em>EHT Telescope Mode</em> applies an image-space 2D Gaussian beam convolution &amp; <em>afmhot</em> colormap to illustrate beam resolution relative to shadow scale (observationally, only Sgr A* &amp; M87* shadows are resolved at ~20 μas). The <em>Test Star / TDE</em> drop scales star visuals using an effective lapse √(1 − r₊/r) and Hills Limit criterion (proper time τ halts when frozen at the horizon), the <em>Assist Camera Tour</em> is a looping tracking choreography inspired by an external gravity-assist / Oberth slingshot (not a full rocket trajectory solver), while <em>Web Audio Sonification</em> is a synthetic parameter mapping (not captured in REC video exports).</p>
+              <p>Metric readouts (r₊, rₚₕ, rᵢₛcₒ, η) are computed analytically from exact Kerr equations. To sustain 60 FPS in the browser, the GPU raymarcher integrates photon paths via a spin-coupled effective-potential approximation (0.30·a*·spinAlign D-shape coupling), exact sub-step horizon interpolation, and <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> triggered adaptively along shadow rims, photon rings, and steep brightness gradients. <em>Flamm's Paraboloid</em> depicts a static Schwarzschild equatorial spatial slice (<em>a* = 0, r ≥ Rₛ</em>), while the <em>3D Ergosphere</em> plots the Boyer–Lindquist static limit r_ergo(θ) in flat coordinates (smaller than the gravitationally lensed shadow). <em>3D Geodesic Photon Rays</em> use the same spin-coupled effective-potential approximation (exact at a* = 0). <em>EHT Telescope Mode</em> applies an image-space 2D Gaussian beam convolution &amp; <em>afmhot</em> colormap to illustrate beam resolution relative to shadow scale (observationally, only Sgr A* &amp; M87* shadows are resolved at ~20 μas). The <em>Test Star / TDE</em> drop scales star visuals using an effective lapse √(1 − r₊/r) and Hills Limit criterion (proper time τ halts when frozen at the horizon), the <em>Assist Camera Tour</em> is a looping tracking choreography inspired by an external gravity-assist / Oberth slingshot (not a full rocket trajectory solver), while <em>Web Audio Sonification</em> is a synthetic parameter mapping (not captured in REC video exports).</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
@@ -1817,7 +1927,7 @@
         if (dict[key]) el.textContent = dict[key];
       });
       document.getElementById('modal-body').innerHTML = dict.modalHTML;
-      document.getElementById('btn-lang').textContent = currentLang === 'id' ? 'ID · EN' : 'EN · ID';
+      document.getElementById('btn-lang').textContent = currentLang === 'id' ? 'ID·EN' : 'EN·ID';
       updatePresetNote();
       if (typeof updateRecUI === 'function') updateRecUI();
     }
@@ -1831,10 +1941,21 @@
       storeName: 'simulation_state',
       version: 1,
       _db: null,
+      _openPromise: null,
 
       async open() {
         if (this._db) return this._db;
-        return new Promise((resolve) => {
+        if (this._openPromise) return this._openPromise;
+        this._openPromise = new Promise((resolve) => {
+          let settled = false;
+          const done = (db) => {
+            if (settled) return;
+            settled = true;
+            this._openPromise = null;
+            resolve(db);
+          };
+          // Never hang init on a blocked/locked database; fall back to defaults.
+          const timer = setTimeout(() => done(null), 1500);
           try {
             const req = indexedDB.open(this.dbName, this.version);
             req.onupgradeneeded = (e) => {
@@ -1844,14 +1965,22 @@
               }
             };
             req.onsuccess = (e) => {
+              clearTimeout(timer);
               this._db = e.target.result;
-              resolve(this._db);
+              this._db.onversionchange = () => {
+                try { this._db.close(); } catch (_) {}
+                this._db = null;
+              };
+              done(this._db);
             };
-            req.onerror = () => resolve(null);
+            req.onerror = () => { clearTimeout(timer); done(null); };
+            req.onblocked = () => { clearTimeout(timer); done(null); };
           } catch (_) {
-            resolve(null);
+            clearTimeout(timer);
+            done(null);
           }
         });
+        return this._openPromise;
       },
 
       async save(key, value) {
@@ -1863,6 +1992,7 @@
             tx.objectStore(this.storeName).put(value, key);
             tx.oncomplete = () => resolve(true);
             tx.onerror = () => resolve(false);
+            tx.onabort = () => resolve(false);
           } catch (_) {
             resolve(false);
           }
@@ -1878,6 +2008,7 @@
             const req = tx.objectStore(this.storeName).get(key);
             req.onsuccess = () => resolve(req.result ?? null);
             req.onerror = () => resolve(null);
+            tx.onabort = () => resolve(null);
           } catch (_) {
             resolve(null);
           }
@@ -1899,6 +2030,7 @@
         jetPower: 1.00,
         defaultJet: false,
         regime: 0,
+        tempRegime: 'riaf', // temperature scaling/label only; regime above is the visual palette
         dopplerFull: false,
         bloom: { strength: 0.080, radius: 0.36, threshold: 1.80 },
         badge: 'RIAF · 230 GHz',
@@ -1907,8 +2039,8 @@
         tint: [1.0, 0.72, 0.36],
         camPos: [0.0, 2.25, 34.0],
         note: {
-          id: 'Pusat Bima Sakti (4,30 × 10⁶ M☉). Rezim RIAF/ADAF tenang (~10⁻⁸ L_Edd) tanpa jet dominan, disajikan pada inklinasi hampir ekuator ~3,8° agar pelensaan piringan terlihat jelas.',
-          en: 'Milky Way center (4.30 × 10⁶ M☉). Quiescent RIAF/ADAF flow (~10⁻⁸ L_Edd) without a dominant jet, framed at a ~3.8° near-equatorial angle to highlight disk lensing.'
+          id: 'Pusat Bima Sakti (4,30 × 10⁶ M☉). Rezim RIAF/ADAF tenang (~10⁻⁸ L_Edd) tanpa jet dominan, disajikan dari elevasi kamera 3,8° di atas bidang ekuator (inklinasi ~86°, hampir edge-on) agar pelensaan piringan terlihat jelas.',
+          en: 'Milky Way center (4.30 × 10⁶ M☉). Quiescent RIAF/ADAF flow (~10⁻⁸ L_Edd) without a dominant jet, framed from a camera elevation of 3.8° above the equatorial plane (inclination ~86°, near edge-on) to highlight disk lensing.'
         }
       },
       cena: {
@@ -1920,6 +2052,7 @@
         jetPower: 1.35,
         defaultJet: false,
         regime: 0,
+        tempRegime: 'riaf', // temperature scaling/label only; regime above is the visual palette
         dopplerFull: true,
         bloom: { strength: 0.090, radius: 0.34, threshold: 1.75 },
         badge: 'RIAF + LIMB JET',
@@ -1941,6 +2074,7 @@
         jetPower: 1.45,
         defaultJet: false,
         regime: 0,
+        tempRegime: 'riaf', // temperature scaling/label only; regime above is the visual palette
         dopplerFull: true,
         bloom: { strength: 0.100, radius: 0.34, threshold: 1.70 },
         badge: 'RIAF/MAD + JET',
@@ -1949,8 +2083,8 @@
         tint: [1.0, 0.50, 0.18],
         camPos: [0.0, 9.8, 32.0],
         note: {
-          id: 'Inti Virgo A (6,5 × 10⁹ M☉). Kemiringan jet ~17° ke arah Bumi menciptakan asimetri kecerahan kuat akibat Doppler beaming relativistik g³·⁵.',
-          en: 'Virgo A core (6.5 × 10⁹ M☉). A ~17° jet viewing angle toward Earth produces strong brightness asymmetry via g³·⁵ relativistic Doppler beaming.'
+          id: 'Inti Virgo A (6,5 × 10⁹ M☉). Sumbu jet aslinya miring ~17° terhadap garis pandang Bumi; render ini memakai elevasi kamera 17° di atas bidang piringan (inklinasi ~73°) agar asimetri Doppler beaming relativistik g³·⁵ pada piringan terlihat kuat.',
+          en: 'Virgo A core (6.5 × 10⁹ M☉). Its jet axis lies ~17° from the line of sight from Earth; this render uses a camera elevation of 17° above the disk plane (inclination ~73°) so the g³·⁵ relativistic Doppler beaming asymmetry of the disk stays strong.'
         }
       },
       ton618: {
@@ -1962,6 +2096,7 @@
         jetPower: 0.85,
         defaultJet: false,
         regime: 1,
+        tempRegime: 'thin', // temperature scaling/label only; regime above is the visual palette
         dopplerFull: true,
         bloom: { strength: 0.095, radius: 0.30, threshold: 1.85 },
         badge: 'QUASAR THIN DISK',
@@ -1983,6 +2118,7 @@
         jetPower: 1.15,
         defaultJet: false,
         regime: 0,
+        tempRegime: 'riaf', // temperature scaling/label only; regime above is the visual palette
         dopplerFull: true,
         bloom: { strength: 0.105, radius: 0.34, threshold: 1.65 },
         badge: 'UMBH · RIAF/JET',
@@ -2004,6 +2140,7 @@
         jetPower: 0.70,
         defaultJet: false,
         regime: 0,
+        tempRegime: 'riaf', // temperature scaling/label only; regime above is the visual palette
         dopplerFull: false,
         bloom: { strength: 0.070, radius: 0.36, threshold: 1.90 },
         badge: 'RIAF · QUIESCENT',
@@ -2025,6 +2162,7 @@
         jetPower: 1.65,
         defaultJet: false,
         regime: 0,
+        tempRegime: 'thin', // temperature scaling/label only; regime above is the visual palette
         dopplerFull: true,
         bloom: { strength: 0.110, radius: 0.32, threshold: 1.70 },
         badge: 'BLAZAR · PRIMARY',
@@ -2047,6 +2185,7 @@
         defaultJet: false,
         defaultTilt: true,
         regime: 0,
+        tempRegime: 'thin', // temperature scaling/label only; regime above is the visual palette
         dopplerFull: false,
         bloom: { strength: 0.125, radius: 0.36, threshold: 1.60 },
         badge: 'FICTIONAL · DNGR',
@@ -2066,6 +2205,8 @@
     const C_LIGHT = 299792458.0;  // m s^-1
     const AU_METERS = 1.495978707e11;
 
+    // Spin convention: disk axis is always +y and disk material always orbits the same way.
+    // a* < 0 means the black hole spins toward -y, so the disk is retrograde relative to the hole.
     function computeKerrPhysics(massSolar, spinRaw) {
       const a = Math.max(-0.998, Math.min(0.998, spinRaw));
       const aAbs = Math.abs(a);
@@ -2154,39 +2295,61 @@
     // Client Environment Detection (Firefox vs True Desktop vs Mobile / Mobile Desktop-Site)
     const ua = navigator.userAgent || '';
     const isFirefox = /Firefox|FxiOS/i.test(ua);
+    const isChromium = /Chrome|Chromium|CriOS|Edg|OPR/i.test(ua) && !isFirefox;
     const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
     const hasFinePointerAndHover = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
     const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
     const hasTouchPoints = (navigator.maxTouchPoints || 0) > 0;
     const isMobileDevice = isMobileUA || (!hasFinePointerAndHover && (isCoarsePointer || hasTouchPoints));
     const isTrueDesktop = !isFirefox && !isMobileDevice && hasFinePointerAndHover;
+    const canUseSsaa = isTrueDesktop && isChromium;
+
+    // SSAA 2x guard: hanya true desktop Chromium yang boleh mengaktifkan SSAA.
+    function enforceSsaaGuard() {
+      if (!canUseSsaa && state.ssaa2x) state.ssaa2x = false;
+      return canUseSsaa;
+    }
+
+    function syncMobileDesktopSiteClass() {
+      document.documentElement.classList.toggle('mobile-desktop-site', isMobileDesktopSite());
+    }
 
     function isMobileDesktopSite() {
       const w = Math.max(1, window.innerWidth);
       const h = Math.max(1, window.innerHeight);
       return isMobileDevice && Math.max(w, h) >= 900 && Math.min(w, h) >= 700;
     }
+    syncMobileDesktopSiteClass();
 
     function shouldUseSmaaPass() {
-      return isTrueDesktop || isFirefox || isMobileDesktopSite();
+      // True desktop already has MSAA 4x; SMAA on top is redundant cost.
+      return isFirefox || isMobileDesktopSite();
     }
 
     const maxGpuSamples = gl.getParameter(gl.MAX_SAMPLES) || 4;
     function getDefaultMSAASamples() {
       if (isFirefox || isMobileDesktopSite()) return 0;
-      return isTrueDesktop
-        ? Math.min(4, maxGpuSamples)
-        : Math.min(2, maxGpuSamples);
+      // The black hole is a fullscreen raymarch quad: MSAA cannot antialias
+      // shader-internal edges (the RGSS silhouette pass does that), it only
+      // smooths line/instanced geometry. On mobile that bandwidth is better
+      // spent on raymarch pixels, so MSAA stays desktop-only.
+      return isTrueDesktop ? Math.min(4, maxGpuSamples) : 0;
     }
 
     function getTargetPixelRatio() {
       const rawDpr = window.devicePixelRatio || 1;
-      if (isTrueDesktop) return Math.min(rawDpr, 2.0);
       const w = Math.max(1, window.innerWidth);
       const h = Math.max(1, window.innerHeight);
-      const maxMobilePixels = 1150000;
+      if (isTrueDesktop) {
+        // Cap total raymarch pixels (~2560x1440) so 4K windows do not run full-res.
+        const maxDesktopPixels = 3700000;
+        const budgetDpr = Math.sqrt(maxDesktopPixels / (w * h));
+        return Math.min(rawDpr, 2.0, budgetDpr);
+      }
+      const maxMobilePixels = isMobileDesktopSite() ? 900000 : 1150000;
       const budgetDpr = Math.sqrt(maxMobilePixels / (w * h));
-      return Math.max(0.55, Math.min(rawDpr, 1.5, budgetDpr));
+      // No DPR floor above the budget: the pixel cap is the hard limit.
+      return Math.min(rawDpr, 1.5, budgetDpr);
     }
 
     const renderer = new THREE.WebGLRenderer({
@@ -2223,6 +2386,7 @@
     controls.rotateSpeed = 0.75;
     controls.zoomSpeed = 0.85;
 
+    // ===== BAGIAN: POST-PROCESSING COMPOSER, EHT & BLOOM PIPELINE =====
     // Post-Processing Composer & Adaptive AA Pipeline
     let composer = null;
     let msaaTarget = null;
@@ -2335,12 +2499,14 @@
     }
 
     function rebuildAntiAliasingPipeline() {
+      enforceSsaaGuard();
       const width = window.innerWidth;
       const height = window.innerHeight;
       const pixelRatio = renderer.getPixelRatio();
       const rtWidth = Math.max(1, Math.floor(width * pixelRatio));
       const rtHeight = Math.max(1, Math.floor(height * pixelRatio));
 
+      if (renderPass && typeof renderPass.dispose === 'function') { renderPass.dispose(); renderPass = null; }
       if (ssaaPass && typeof ssaaPass.dispose === 'function') { ssaaPass.dispose(); ssaaPass = null; }
       if (smaaPass && typeof smaaPass.dispose === 'function') { smaaPass.dispose(); smaaPass = null; }
       if (bloomPass && typeof bloomPass.dispose === 'function') { bloomPass.dispose(); bloomPass = null; }
@@ -2411,36 +2577,45 @@
     }
 
     function updateAABadgeUI() {
+      enforceSsaaGuard();
       const aaText = document.getElementById('aa-mode-text');
       const ssaaTag = document.getElementById('ssaa-pill-tag');
       const btnSsaa = document.getElementById('btn-ssaa');
       const ssaaDot = document.getElementById('ssaa-dot');
+      if (!aaText || !ssaaTag || !btnSsaa || !ssaaDot) return;
+
+      btnSsaa.setAttribute('aria-disabled', String(!canUseSsaa));
+      btnSsaa.title = canUseSsaa
+        ? (currentLang === 'id'
+          ? 'Toggle SSAA 2x Supersampling (MSAA mati saat aktif)'
+          : 'Toggle SSAA 2x Supersampling (Disables MSAA when active)')
+        : (currentLang === 'id'
+          ? 'SSAA 2x hanya tersedia di desktop Chromium'
+          : 'SSAA 2x is only available on desktop Chromium');
+      ssaaTag.classList.toggle('hidden', !canUseSsaa);
+      ssaaDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-300 transition-colors';
 
       if (state.ssaa2x) {
-        aaText.textContent = 'MSAA OFF';
-        ssaaTag.textContent = 'SSAA 2x';
+        aaText.textContent = 'AA·SSAA 2x';
+        ssaaTag.textContent = 'ON';
         ssaaTag.classList.remove('bg-white/[0.08]', 'text-slate-300');
         ssaaTag.classList.add('accent-on', 'text-white');
         btnSsaa.setAttribute('aria-pressed', 'true');
         btnSsaa.classList.remove('border-white/10');
         btnSsaa.classList.add('border-white/40', 'text-white');
-        ssaaDot.classList.remove('bg-slate-400');
-        ssaaDot.classList.add('bg-white');
       } else {
         const msaaCount = getDefaultMSAASamples();
         const useSmaa = shouldUseSmaaPass();
         const modeLabel = (msaaCount > 0 && useSmaa)
-          ? `MSAA ${msaaCount}x + SMAA`
-          : (useSmaa ? 'SMAA' : `MSAA ${msaaCount}x`);
-        aaText.textContent = modeLabel;
+          ? `MSAA ${msaaCount}x+SMAA`
+          : (useSmaa ? 'SMAA' : (msaaCount > 0 ? `MSAA ${msaaCount}x` : 'RGSS'));
+        aaText.textContent = `AA·${modeLabel}`;
         ssaaTag.textContent = 'SSAA 2x';
         ssaaTag.classList.add('bg-white/[0.08]', 'text-slate-300');
         ssaaTag.classList.remove('accent-on', 'text-white');
         btnSsaa.setAttribute('aria-pressed', 'false');
         btnSsaa.classList.add('border-white/10');
         btnSsaa.classList.remove('border-white/40', 'text-white');
-        ssaaDot.classList.add('bg-slate-400');
-        ssaaDot.classList.remove('bg-white');
       }
     }
 
@@ -2645,15 +2820,15 @@
         float outerTaper = 1.0 - smoothstep(0.45, 1.0, radialNorm);
         float outerEdge = pow(1.0 - radialNorm, uRegime == 1 ? 1.55 : 1.95) * outerTaper;
 
-        // Signed Prograde (uSpin >= 0) vs Retrograde (uSpin < 0) Orbital Direction
-        float spinDir = (uSpin < 0.0) ? -1.0 : 1.0;
+        // Disk axis is always +y: material orbits the same way for any uSpin sign.
+        // uSpin < 0 only means the hole spins retrograde relative to the disk.
         float phi = atan(p.z, p.x);
         float logR = log(max(r, 1.01));
-        float spiralPitch = spinDir * logR * 4.2;
+        float spiralPitch = logR * 4.2;
 
         // Dual constant-angular-speed bands prevent unbounded winding & oily turbulence at high speed
-        float angleInner = phi - spinDir * (uTime * 0.50) + spiralPitch;
-        float angleOuter = phi - spinDir * (uTime * 0.20) + spiralPitch * 0.85;
+        float angleInner = phi - (uTime * 0.50) + spiralPitch;
+        float angleOuter = phi - (uTime * 0.20) + spiralPitch * 0.85;
         float radialBand = smoothstep(0.08, 0.72, radialNorm);
 
         float nInner = seamlessRingFbm(logR * 6.8, angleInner, 2.2, uTime * 0.022);
@@ -2672,7 +2847,7 @@
         float density = innerEdge * outerEdge * clamp(filaments * 1.35 + innerGlow * 0.4, 0.08, 1.65);
 
         // Relativistic Orbital Velocity & Signed Doppler Factor g
-        vec3 tangent = normalize(vec3(-p.z, 0.0, p.x)) * spinDir;
+        vec3 tangent = normalize(vec3(-p.z, 0.0, p.x));
         float beta = clamp(sqrt(1.0 / max(1.35, r - 1.5 + uSpin * inversesqrt(max(r, 1.0)))), 0.05, 0.78);
         float gamma = inversesqrt(max(0.15, 1.0 - beta * beta));
         float mu = dot(tangent, -normalize(rayDir));
@@ -2747,7 +2922,7 @@
         float L2 = dot(Lvec, Lvec);
         float Lmag = sqrt(max(L2, 1e-6));
         float spinAlign = (Lmag > 1e-4) ? clamp(Lvec.y / Lmag, -1.0, 1.0) : 0.0;
-        float effSpin = clamp(0.42 * uSpin * spinAlign, -0.998, 0.998);
+        float effSpin = clamp(0.30 * uSpin * spinAlign, -0.998, 0.998);
         float rCrit = 2.0 * (1.0 + cos((2.0 / 3.0) * acos(-effSpin)));
         float kerrCoupling = rCrit / 3.0;
 
@@ -3037,10 +3212,12 @@
     ORBIT_CONFIGS.forEach((cfg) => {
       const pts = [];
       const steps = 220;
+      // Schwarzschild apsidal precession: delta-phi = 6*pi/p per orbit, p = a(1-e^2).
+      // cos(nu*(1-k)) advances periapsis by ~2*pi*k, so k = 3/p.
       const precessionRate = 6.0 / (cfg.a * (1.0 - cfg.e * cfg.e));
       for (let i = 0; i <= steps; i++) {
         const nu = (i / steps) * Math.PI * 4.2;
-        const r = (cfg.a * (1.0 - cfg.e * cfg.e)) / (1.0 + cfg.e * Math.cos(nu * (1.0 - precessionRate * 0.16)));
+        const r = (cfg.a * (1.0 - cfg.e * cfg.e)) / (1.0 + cfg.e * Math.cos(nu * (1.0 - precessionRate * 0.5)));
         const angle = nu + cfg.phase;
         const x = r * Math.cos(angle);
         const z = r * Math.sin(angle);
@@ -3358,6 +3535,7 @@
       });
     }
 
+    // ===== BAGIAN: TEST STAR / PROBE & TDE =====
     // Interactive Infalling Test Star / Probe (Gravitational Redshift, Time Dilation & Hills Limit TDE)
     const PROBE_TRAIL_MAX = 150;
     const PROBE_DEBRIS_COUNT = 44;
@@ -3478,6 +3656,7 @@
       probeState.active = false;
       probeState.frozen = false;
       probeGroup.visible = false;
+      document.body.classList.remove('probe-active');
       const hud = document.getElementById('probe-hud');
       if (hud) hud.classList.add('hidden');
       syncProbeActionButtons();
@@ -3495,9 +3674,11 @@
       const hud = document.getElementById('probe-hud');
       if (!hud) return;
       if (!probeState.active) {
+        document.body.classList.remove('probe-active');
         hud.classList.add('hidden');
         return;
       }
+      document.body.classList.add('probe-active');
       hud.classList.remove('hidden');
 
       const dict = I18N[currentLang];
@@ -3537,11 +3718,10 @@
 
         if (!probeState.frozen) {
           probeState.tau += dtSim * lapse;
-          const orbSign = phys.a >= 0 ? 1.0 : -1.0;
-          const omegaOrb = 2.4 / (Math.pow(safeR, 1.35) + phys.aAbs * 0.6);
+          const omegaOrb = 2.4 / (Math.pow(safeR, 1.35) + phys.a * 0.6);
           const omegaFD = (2.0 * phys.a) / Math.pow(Math.max(1.2, safeR), 3.0);
           // Coordinate angular & radial rates slow down by lapse near horizon
-          probeState.phi += (orbSign * omegaOrb + omegaFD) * dtSim * (0.25 + 0.75 * lapse);
+          probeState.phi += (omegaOrb + omegaFD) * dtSim * (0.25 + 0.75 * lapse);
 
           const dr = -1.75 * Math.pow(16.5 / safeR, 0.30) * (lapse * lapse) * dtSim;
           probeState.r = Math.max(horizonFloor, probeState.r + dr);
@@ -3613,11 +3793,10 @@
       // Update TDE debris stream particles
       probeDebrisInstanced.visible = tideFactor > 0.02;
       if (probeDebrisInstanced.visible) {
-        const orbSign = phys.a >= 0 ? 1.0 : -1.0;
         for (let i = 0; i < PROBE_DEBRIS_COUNT; i++) {
           const d = probeDebrisSeed[i];
           const arcSpan = tideFactor * (0.25 + 1.35 * tideFactor);
-          const phiD = probeState.phi + orbSign * d.lead * arcSpan;
+          const phiD = probeState.phi + d.lead * arcSpan;
           const rD = Math.max(phys.rPlus + 0.02, rNow - d.lead * tideFactor * 0.85 + d.radialJitter * tideFactor);
           const yD = y + d.yJitter * tideFactor;
 
@@ -3650,6 +3829,7 @@
     const dummyScale = new THREE.Vector3();
     const dummyColor = new THREE.Color();
 
+    // ===== BAGIAN: GEODESIC PHOTON RAYS =====
     // 3D Geodesic Light-Bending Rays (Consistent with GPU Effective-Potential Raymarcher)
     const GEO_REF_PARAMS = [-7.5, -5.1, -2.8, 2.8, 5.1, 7.5];
     const GEO_MAX_PTS = 150;
@@ -3699,7 +3879,7 @@
       const L2 = lx * lx + ly * ly + lz * lz;
       const Lmag = Math.sqrt(Math.max(L2, 1e-6));
       const spinAlign = Lmag > 1e-4 ? THREE.MathUtils.clamp(ly / Lmag, -1.0, 1.0) : 0.0;
-      const effSpin = THREE.MathUtils.clamp(0.42 * phys.a * spinAlign, -0.998, 0.998);
+      const effSpin = THREE.MathUtils.clamp(0.30 * phys.a * spinAlign, -0.998, 0.998);
       const rCrit = 2.0 * (1.0 + Math.cos((2.0 / 3.0) * Math.acos(-effSpin)));
       const kerrCoupling = rCrit / 3.0;
       const captureR = phys.rPlus * 1.01;
@@ -3843,6 +4023,7 @@
       );
     }
 
+    // ===== BAGIAN: SPACE AUDIO SONIFICATION =====
     // Synthetic Parameter Web Audio Sonification (Mute by Default, Zero External Assets)
     const SpaceAudio = {
       ctx: null,
@@ -3971,21 +4152,22 @@
         for (let i = 0; i < ORBITER_COUNT; i++) {
           const d = orbiterData[i];
           const effR = Math.max(phys.rIsco + 0.6, d.r);
-          // Reverses orbital direction cleanly when a* < 0 (Retrograde)
-          const omega = 1.0 / (Math.pow(effR, 1.5) + phys.aAbs);
-          const theta = d.angle + phys.sgn * simTime * omega * 3.5;
+          // Disk-axis convention: orbiters keep the disk direction; signed a* shifts the rate only.
+          const omega = 1.0 / (Math.pow(effR, 1.5) + phys.a);
+          const theta = d.angle + simTime * omega * 3.5;
 
           const x = Math.cos(theta) * effR;
           const z = Math.sin(theta) * effR;
           const y = Math.sin(theta) * effR * d.inc;
 
           dummyPos.set(x, y, z);
+          dummyQuat.identity();
           dummyScale.setScalar(d.scale);
           dummyMatrix.compose(dummyPos, dummyQuat, dummyScale);
           orbiterInstanced.setMatrixAt(i, dummyMatrix);
 
-          const tangentX = -Math.sin(theta) * phys.sgn;
-          const tangentZ = Math.cos(theta) * phys.sgn;
+          const tangentX = -Math.sin(theta);
+          const tangentZ = Math.cos(theta);
           const toCamX = camera.position.x - x;
           const toCamZ = camera.position.z - z;
           const invLen = 1.0 / Math.max(0.001, Math.hypot(toCamX, toCamZ));
@@ -4013,6 +4195,7 @@
           const phi = j.phi0 + absZ * 0.22 - phys.sgn * simTime * 1.6;
 
           dummyPos.set(Math.cos(phi) * rParabolic, zHeight, Math.sin(phi) * rParabolic);
+          dummyQuat.identity();
           const fade = Math.pow(Math.sin(p * Math.PI), 1.4) * jetScaleFactor;
           dummyScale.set(j.scale * fade * 0.45, j.scale * fade * 1.35, j.scale * fade * 0.45);
           dummyMatrix.compose(dummyPos, dummyQuat, dummyScale);
@@ -4079,13 +4262,53 @@
     let lastRenderTime = 0;
     let simTime = 0.0;
     let frameCount = 0;
+    let cachedPhys = null;
+    let cachedPhysMassLog = NaN;
+    let cachedPhysSpin = NaN;
+    const startupLoaderEl = document.getElementById('startup-loader');
+    let startupLoaderHidden = false;
     let fpsTimer = lastFrameTime;
+    let frameIntervalEmaMs = 16.7;
+    let lastPerfFrameTime = 0;
+    let capDeadline = 0;
+    let lastRafTime = 0;
+    let refreshMs = 16.7;
+    let dynScale = 1.0;
+    let dynLastAdjust = lastFrameTime;
+
+    function applyDynamicScale() {
+      const pr = getTargetPixelRatio() * dynScale;
+      renderer.setPixelRatio(pr);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (composer) {
+        composer.setPixelRatio(pr);
+        composer.setSize(window.innerWidth, window.innerHeight);
+      }
+    }
+
+    // Adaptive resolution (mobile): trade raymarch pixels for a stable frame
+    // rate at the display refresh (or the 60 FPS cap), scale back up with headroom.
+    function maybeAdjustDynamicResolution(now) {
+      if (!isMobileDevice || state.ssaa2x || recState.active) return;
+      const targetMs = state.fpsCap60 ? 1000.0 / 60.0 : refreshMs;
+      if (frameIntervalEmaMs > targetMs * 1.12 && dynScale > 0.6 && now - dynLastAdjust >= 900) {
+        dynScale = Math.max(0.6, dynScale * 0.85);
+      } else if (frameIntervalEmaMs <= targetMs * 1.03 && dynScale < 1.0 && now - dynLastAdjust >= 3000) {
+        dynScale = Math.min(1.0, dynScale * 1.12);
+      } else {
+        return;
+      }
+      dynLastAdjust = now;
+      frameIntervalEmaMs = targetMs;
+      applyDynamicScale();
+    }
 
     const viewProjMat = new THREE.Matrix4();
     const prevCamPos = new THREE.Vector3();
     const springSpherical = new THREE.Spherical();
     const springVec = new THREE.Vector3();
 
+    // ===== BAGIAN: CAMERA SPRING, TILT & AUTO-TOUR =====
     const camSpring = {
       active: false,
       recenterTarget: false,
@@ -4299,6 +4522,20 @@
       updatePlaybackUI();
     }
 
+    function updatePerfUI(fps, frameMs, idle = false) {
+      const capSuffix = state.fpsCap60 ? ' · CAP' : '';
+      const fpsEl = document.getElementById('fps-counter');
+      if (fpsEl) {
+        fpsEl.textContent = idle ? '0 FPS · IDLE' : `${fps} FPS · ${frameMs.toFixed(1)} ms${capSuffix}`;
+      }
+      const perfFps = document.getElementById('perf-fps');
+      const perfMs = document.getElementById('perf-ms');
+      const perfCap = document.getElementById('perf-cap');
+      if (perfFps) perfFps.textContent = idle ? '0 FPS' : `${fps} FPS`;
+      if (perfMs) perfMs.textContent = idle ? 'IDLE' : `${frameMs.toFixed(1)} ms`;
+      if (perfCap) perfCap.textContent = idle ? '' : capSuffix;
+    }
+
     function updatePlaybackUI() {
       const btnPlayPause = document.getElementById('btn-play-pause');
       const iconPause = document.getElementById('icon-pause');
@@ -4318,7 +4555,7 @@
       if (state.paused) {
         statusDot.classList.add('opacity-55');
         if (isTrulyIdle && fpsEl) {
-          fpsEl.textContent = '0 FPS · IDLE';
+          updatePerfUI(0, 0, true);
           fpsEl.classList.remove('text-slate-400');
           fpsEl.classList.add('text-slate-200');
         }
@@ -4339,15 +4576,43 @@
       }
 
       if (state.paused && !cameraMoving && !camSpring.active && !camRoll.active && dampingFramesLeft <= 0 && !needsRender && !recState.active) {
+        lastPerfFrameTime = 0;
         updatePlaybackUI();
         return;
       }
 
-      if (state.fpsCap60 && !needsRender && (now - lastRenderTime) < 13.5) {
-        scheduleNextFrame();
-        return;
+      // Estimate display refresh from raw rAF cadence, including cap-skipped frames.
+      if (lastRafTime > 0) {
+        const rawDelta = now - lastRafTime;
+        if (rawDelta > 4.0 && rawDelta < 25.0) {
+          if (rawDelta < refreshMs) refreshMs = rawDelta;
+          else refreshMs = Math.min(16.7, refreshMs + 0.002);
+        }
+      }
+      lastRafTime = now;
+
+      // Deadline-accumulator cap: a fixed 13.5ms gate drops 90Hz displays to
+      // 45 FPS (render every other vsync). Accumulating 16.67ms deadlines
+      // averages exactly 60 FPS on 60/90/120Hz alike.
+      if (state.fpsCap60 && !needsRender) {
+        if (capDeadline === 0) capDeadline = now;
+        if (now < capDeadline - 1.0) {
+          scheduleNextFrame();
+          return;
+        }
+        capDeadline += 1000.0 / 60.0;
+        if (capDeadline < now - 50.0) capDeadline = now;
+      } else {
+        capDeadline = 0;
       }
       lastRenderTime = now;
+      if (lastPerfFrameTime > 0) {
+        const frameIntervalMs = now - lastPerfFrameTime;
+        if (frameIntervalMs > 0 && frameIntervalMs < 250) {
+          frameIntervalEmaMs = frameIntervalEmaMs * 0.9 + frameIntervalMs * 0.1;
+        }
+      }
+      lastPerfFrameTime = now;
 
       const dt = Math.min(0.05, Math.max(0.0, (now - lastFrameTime) / 1000.0));
       lastFrameTime = now;
@@ -4376,7 +4641,7 @@
         camSpring.azimuth += camSpring.velAzimuth * dtS;
 
         if (camSpring.recenterTarget) {
-          controls.target.lerp(new THREE.Vector3(0, 0, 0), Math.min(1.0, dtS * 10.0));
+          controls.target.lerp(ORIGIN_VEC, Math.min(1.0, dtS * 10.0));
         }
 
         camera.position.setFromSphericalCoords(camSpring.radius, camSpring.polar, camSpring.azimuth).add(controls.target);
@@ -4406,23 +4671,22 @@
       } else if (camTour.active && !state.paused) {
         const dtT = Math.min(0.05, dt * state.timeSpeed);
         camTour.phase += dtT;
-        const orbSign = state.spin < 0 ? -1.0 : 1.0;
         let targetElevDeg = 8.0;
         let targetRadius = 32.0;
 
         if (camTour.mode === 'sweep') {
-          camTour.azimuth -= orbSign * dtT * 0.24;
+          camTour.azimuth -= dtT * 0.24;
           targetElevDeg = 4.0 + 9.5 * (0.5 + 0.5 * Math.sin(camTour.phase * 0.45));
           targetRadius = 30.5 + 4.5 * Math.cos(camTour.phase * 0.30);
         } else if (camTour.mode === 'dive') {
-          camTour.azimuth -= orbSign * dtT * 0.28;
+          camTour.azimuth -= dtT * 0.28;
           targetElevDeg = 4.5 + 66.0 * (0.5 + 0.5 * Math.sin(camTour.phase * 0.36));
           targetRadius = 26.5 + 7.5 * Math.cos(camTour.phase * 0.36);
         } else if (camTour.mode === 'assist') {
           const u = camTour.phase * 0.45;
           const swing = 0.5 - 0.5 * Math.cos(u);
           const whip = Math.pow(swing, 2.2);
-          camTour.azimuth -= orbSign * dtT * (0.14 + 0.72 * whip);
+          camTour.azimuth -= dtT * (0.14 + 0.72 * whip);
           targetRadius = THREE.MathUtils.lerp(44.0, 13.5, whip);
           targetElevDeg = THREE.MathUtils.lerp(18.0, 5.2, whip) + 2.5 * Math.sin(u * 0.5);
 
@@ -4434,7 +4698,7 @@
             camera.updateProjectionMatrix();
           }
         } else {
-          camTour.azimuth -= orbSign * dtT * 0.34;
+          camTour.azimuth -= dtT * 0.34;
           targetElevDeg = 16.5 + 3.2 * Math.sin(camTour.phase * 0.50);
           targetRadius = 16.5 + 2.2 * Math.sin(camTour.phase * 0.35);
         }
@@ -4480,7 +4744,12 @@
       camera.updateMatrixWorld();
       bhUniforms.uTime.value = simTime;
 
-      const phys = computeKerrPhysics(Math.pow(10, state.massLog), state.spin);
+      if (!cachedPhys || cachedPhysMassLog !== state.massLog || cachedPhysSpin !== state.spin) {
+        cachedPhys = computeKerrPhysics(Math.pow(10, state.massLog), state.spin);
+        cachedPhysMassLog = state.massLog;
+        cachedPhysSpin = state.spin;
+      }
+      const phys = cachedPhys;
       updateInstancedSystems(simTime, phys);
       if (state.geodesicRays) {
         updateGeodesicRays(phys);
@@ -4492,6 +4761,12 @@
       updateEhtPassUniforms();
       SpaceAudio.update(phys, camera.position.length());
 
+      // Adjust dynamic resolution BEFORE rendering: applyDynamicScale clears
+      // the canvas via setSize, so resizing after composer.render() lets the
+      // browser composite one blank frame (visible flicker on scale steps).
+      const willContinue = !state.paused || cameraMoving || camSpring.active || camRoll.active || dampingFramesLeft > 0 || recState.active;
+      if (willContinue) maybeAdjustDynamicResolution(now);
+
       composer.render();
       if (recState.active) {
         blitRecorderFrame(now);
@@ -4501,25 +4776,26 @@
         captureScreenshotFrame();
       }
 
-      const startupLoader = document.getElementById('startup-loader');
-      if (startupLoader && !startupLoader.classList.contains('opacity-0')) {
-        startupLoader.classList.add('opacity-0');
-        setTimeout(() => startupLoader.classList.add('hidden'), 320);
+      if (!startupLoaderHidden && startupLoaderEl) {
+        startupLoaderHidden = true;
+        startupLoaderEl.classList.add('opacity-0');
+        setTimeout(() => startupLoaderEl.classList.add('hidden'), 320);
       }
 
       const shouldContinue = !state.paused || cameraMoving || camSpring.active || camRoll.active || dampingFramesLeft > 0 || needsRender || recState.active;
       if (shouldContinue) {
         scheduleNextFrame();
         frameCount++;
-        if (now - fpsTimer >= 600) {
+        if (now - fpsTimer >= 1000) {
           const fps = Math.round((frameCount * 1000) / (now - fpsTimer));
-          document.getElementById('fps-counter').textContent = `${fps} FPS`;
+          updatePerfUI(fps, frameIntervalEmaMs);
           frameCount = 0;
           fpsTimer = now;
         }
       } else {
         frameCount = 0;
         fpsTimer = now;
+        lastPerfFrameTime = 0;
         updatePlaybackUI();
       }
     }
@@ -4556,7 +4832,7 @@
       const effRatio = Math.max(0.25, phys.efficiency / Math.max(0.01, presetPhys.efficiency));
       const diskRatio = Math.max(0.1, state.diskIntensity / Math.max(0.1, preset.diskIntensity));
       let tK = preset.tempBaseK;
-      if (preset.regime === 1) {
+      if (preset.tempRegime === 'thin') {
         // Shakura-Sunyaev thin disk: T_eff ~ (M^-1/4) * (eta * M_dot)^1/4
         tK *= Math.pow(presetMass / massSolar, 0.25) * Math.pow(effRatio * diskRatio, 0.25);
       } else {
@@ -4584,7 +4860,14 @@
     }
 
     let saveDebounceTimer = null;
+    let stateLoaded = false;
+    let userTouchedBeforeLoad = false;
     function schedulePersistState() {
+      if (!stateLoaded) {
+        // Interaction before IndexedDB load finishes wins over the saved state.
+        userTouchedBeforeLoad = true;
+        return;
+      }
       clearTimeout(saveDebounceTimer);
       saveDebounceTimer = setTimeout(() => {
         SimDB.save('activeState_v3', {
@@ -4670,6 +4953,7 @@
       document.getElementById('val-isco').textContent = `${phys.rIsco.toFixed(2)} r₉`;
       document.getElementById('val-eff').textContent = `${(phys.efficiency * 100).toFixed(2)}%`;
       document.getElementById('val-temp').textContent = formatEffectiveTemp(preset, massSolar, phys);
+      document.getElementById('lbl-temp-symbol').innerHTML = preset.tempRegime === 'thin' ? 'T<sub>eff</sub>' : 'T<sub>e</sub>';
 
       document.getElementById('m-val-rs').textContent = rsFormatted;
       document.getElementById('m-val-isco').textContent = `${phys.rPlus.toFixed(2)} / ${phys.rIsco.toFixed(2)}`;
@@ -4776,6 +5060,9 @@
       return phys;
     }
 
+    // Preset switch applies preset-owned fields (mass, spin, disk, jet, doppler, tilt)
+    // and preserves user display toggles. Reset additionally restores every display
+    // default, so Reset always lands on the same known state for that preset.
     function applyPreset(presetId, resetDisplay = false) {
       const p = PRESETS[presetId];
       if (!p) return;
@@ -4784,18 +5071,30 @@
       state.spin = p.spin;
       state.diskIntensity = p.diskIntensity;
       state.jetPower = p.jetPower;
+      state.jetEnabled = Boolean(p.defaultJet);
+      state.dopplerFull = p.dopplerFull;
+      setCameraTilt(p.defaultTilt ? 1 : 0, false);
 
       if (resetDisplay) {
-        state.jetEnabled = Boolean(p.defaultJet);
-        state.dopplerFull = p.dopplerFull;
-        state.ehtMode = false;
+        state.timeSpeed = 1.0;
+        state.paused = false;
+        state.fpsCap60 = true;
+        state.lensing = true;
+        state.anatomy = false;
         state.ergosphere = false;
         state.geodesicRays = false;
         state.geodesicB = 5.25;
-        state.timeSpeed = 1.0;
+        state.orbiters = false;
+        state.flamm = false;
+        state.ehtMode = false;
+        state.audioEnabled = false;
+        state.audioVolume = 0.35;
+        if (state.ssaa2x) {
+          state.ssaa2x = false;
+          rebuildAntiAliasingPipeline();
+        }
         clearTestProbe();
         setAutoTour(false);
-        setCameraTilt(p.defaultTilt ? 1 : 0, false);
         springRecenterCamera();
       }
       syncSimulationFromState();
@@ -5165,6 +5464,7 @@
         state.audioEnabled = wantOn;
       }
       syncSimulationFromState();
+      schedulePersistState();
     });
 
     document.getElementById('slider-audio-vol').addEventListener('input', (e) => {
@@ -5185,11 +5485,21 @@
 
     document.getElementById('chk-fpscap').addEventListener('change', (e) => {
       state.fpsCap60 = e.target.checked;
+      // Reset DRS judgement to the new regime: without this, the stale EMA
+      // from the capped interval reads as overload the first uncapped frame
+      // and forces a spurious scale step (resize flicker) right after toggle.
+      frameIntervalEmaMs = state.fpsCap60 ? 1000.0 / 60.0 : refreshMs;
+      dynLastAdjust = performance.now();
+      capDeadline = 0;
       wakeRenderLoop(1);
       schedulePersistState();
     });
 
     document.getElementById('btn-ssaa').addEventListener('click', () => {
+      if (!enforceSsaaGuard()) {
+        updateAABadgeUI();
+        return;
+      }
       state.ssaa2x = !state.ssaa2x;
       rebuildAntiAliasingPipeline();
       wakeRenderLoop(1);
@@ -5202,6 +5512,7 @@
         localStorage.setItem('smbh_lang', currentLang);
       } catch (_) {}
       applyTranslations();
+      updateAABadgeUI();
       updateHudOffsets();
       syncSimulationFromState();
     });
@@ -5307,12 +5618,20 @@
       }
     });
 
+    // ===== BAGIAN: GLOBAL KEYBOARD SHORTCUTS =====
     // Global Keyboard Shortcuts (Space, F, C, H, R, J, T, S, 1-8, Esc)
     const PRESET_ORDER = ['sgra', 'cena', 'm87', 'ton618', 'phxa', 'm31', 'oj287', 'gargantua'];
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = document.activeElement ? document.activeElement.tagName : '';
       if (tag === 'TEXTAREA' || (tag === 'INPUT' && document.activeElement.type === 'text')) return;
+      // Holding a key must not strobe toggles; zoom keys may repeat.
+      if (e.repeat && e.code !== 'Equal' && e.code !== 'Minus'
+          && e.code !== 'NumpadAdd' && e.code !== 'NumpadSubtract') return;
+      // Space/Enter on a focused button/checkbox/select keeps its native action.
+      if ((e.code === 'Space' || e.code === 'Enter')
+          && (tag === 'BUTTON' || tag === 'SELECT'
+            || (tag === 'INPUT' && document.activeElement.type !== 'range'))) return;
 
       if (e.code === 'Escape') {
         if (refsModalOpen) {
@@ -5399,6 +5718,7 @@
             state.audioEnabled = !state.audioEnabled;
           }
           syncSimulationFromState();
+          schedulePersistState();
           break;
         case 'KeyA':
           e.preventDefault();
@@ -5499,7 +5819,9 @@
 
     const recState = {
       active: false,
+      starting: false,
       stopping: false,
+      errored: false,
       mode: 'webcodecs',
       ratio: savedRecRatio,
       fps: savedRecFps,
@@ -5632,6 +5954,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
+    // ===== BAGIAN: SCREENSHOT PNG =====
     // Screenshot PNG: capture inside animate() right after composer.render(),
     // because preserveDrawingBuffer is off and the buffer clears after compositing.
     let screenshotBusy = false;
@@ -5679,8 +6002,8 @@
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('ios-pill-active', active);
         btn.classList.toggle('text-slate-400', !active);
-        btn.disabled = recState.active;
-        btn.classList.toggle('opacity-50', recState.active && !active);
+        btn.disabled = recState.active || recState.starting || recState.stopping;
+        btn.classList.toggle('opacity-50', (recState.active || recState.starting) && !active);
       });
 
       document.querySelectorAll('.rec-fps-btn').forEach((btn) => {
@@ -5689,8 +6012,8 @@
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('ios-pill-active', active);
         btn.classList.toggle('text-slate-400', !active);
-        btn.disabled = recState.active;
-        btn.classList.toggle('opacity-50', recState.active && !active);
+        btn.disabled = recState.active || recState.starting || recState.stopping;
+        btn.classList.toggle('opacity-50', (recState.active || recState.starting) && !active);
       });
 
       const dims = getRecTargetDimensions(recState.ratio);
@@ -5781,6 +6104,8 @@
         try {
           enc.encode(frame, { keyFrame });
           recState.frameCount++;
+        } catch (_) {
+          failRecording();
         } finally {
           frame.close();
         }
@@ -5824,10 +6149,40 @@
       return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
     }
 
+    function failRecording() {
+      if (recState.stopping) return;
+      recState.errored = true;
+      recState.active = false;
+      recState.starting = false;
+      if (recState.timerInterval) {
+        clearInterval(recState.timerInterval);
+        recState.timerInterval = null;
+      }
+      if (recState.encoder && recState.encoder.state !== 'closed') {
+        try { recState.encoder.close(); } catch (_) {}
+      }
+      if (recState.stream) {
+        recState.stream.getTracks().forEach((t) => t.stop());
+      }
+      recState.encoder = null;
+      recState.muxer = null;
+      recState.muxerTarget = null;
+      recState.recorder = null;
+      recState.stream = null;
+      recState.proxyCanvas = null;
+      recState.proxyCtx = null;
+      recState.chunks = [];
+      showRecStatus(I18N[currentLang].recError, true);
+      updateRecUI();
+    }
+
     async function startRecording() {
-      if (recState.active || recState.stopping) return;
+      if (recState.active || recState.starting || recState.stopping) return;
       const dict = I18N[currentLang];
+      recState.starting = true;
+      recState.errored = false;
       btnRecAction.disabled = true;
+      updateRecUI();
 
       try {
         const dims = getRecTargetDimensions(recState.ratio);
@@ -5873,10 +6228,12 @@
                     muxer.addVideoChunk(chunk, meta);
                   } catch (_) {
                     encoderError = true;
+                    if (recState.active && recState.encoder === encoder) failRecording();
                   }
                 },
                 error: () => {
                   encoderError = true;
+                  if (recState.active && recState.encoder === encoder) failRecording();
                 }
               });
               encoder.configure(wcConfig);
@@ -5937,14 +6294,15 @@
         };
 
         recorder.onerror = () => {
-          recState.active = false;
-          recState.stopping = false;
-          if (recState.timerInterval) clearInterval(recState.timerInterval);
-          showRecStatus(dict.recError, true);
-          updateRecUI();
+          failRecording();
         };
 
         recorder.onstop = async () => {
+          if (recState.errored) {
+            recState.errored = false;
+            updateRecUI();
+            return;
+          }
           const durationMs = Math.max(100, performance.now() - recState.startTime);
           if (recState.timerInterval) {
             clearInterval(recState.timerInterval);
@@ -6003,7 +6361,9 @@
         showRecStatus(dict.recError, true);
         updateRecUI();
       } finally {
+        recState.starting = false;
         btnRecAction.disabled = false;
+        updateRecUI();
       }
     }
 
@@ -6078,7 +6438,7 @@
 
     document.querySelectorAll('.rec-ratio-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (recState.active) return;
+        if (recState.active || recState.starting || recState.stopping) return;
         recState.ratio = btn.dataset.recRatio;
         try { localStorage.setItem('smbh_rec_ratio', recState.ratio); } catch (_) {}
         updateRecUI();
@@ -6087,7 +6447,7 @@
 
     document.querySelectorAll('.rec-fps-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (recState.active) return;
+        if (recState.active || recState.starting || recState.stopping) return;
         recState.fps = parseInt(btn.dataset.recFps, 10) === 30 ? 30 : 60;
         try { localStorage.setItem('smbh_rec_fps', String(recState.fps)); } catch (_) {}
         updateRecUI();
@@ -6100,17 +6460,26 @@
       }
     });
 
-    // Responsive Resize Handler
+    // Responsive Resize Handler (pipeline rebuild di-debounce, resize beruntun di desktop-site)
+    let resizeRebuildTimer = null;
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.fov = getResponsiveFov(camera.aspect);
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(getTargetPixelRatio());
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      rebuildAntiAliasingPipeline();
+      syncMobileDesktopSiteClass();
       updateHudOffsets();
       updateRecCropGuide();
       wakeRenderLoop(1);
+      if (resizeRebuildTimer) clearTimeout(resizeRebuildTimer);
+      resizeRebuildTimer = setTimeout(() => {
+        resizeRebuildTimer = null;
+        dynScale = 1.0;
+        renderer.setPixelRatio(getTargetPixelRatio());
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        rebuildAntiAliasingPipeline();
+        updateHudOffsets();
+        wakeRenderLoop(1);
+      }, 150);
     });
 
     // ===== BAGIAN: INITIALIZATION =====
@@ -6121,14 +6490,22 @@
       applyTranslations();
 
       const saved = await SimDB.load('activeState_v3');
-      if (saved && typeof saved === 'object') {
+      if (!userTouchedBeforeLoad && saved && typeof saved === 'object') {
+        const num = (v, min, max) => (Number.isFinite(v) ? THREE.MathUtils.clamp(v, min, max) : null);
+        const massLog = num(saved.massLog, 6.0, 10.7);
+        const spin = num(saved.spin, -0.998, 0.998);
+        const diskIntensity = num(saved.diskIntensity, 0.0, 2.0);
+        const jetPower = num(saved.jetPower, 0.1, 2.0);
+        const timeSpeed = num(saved.timeSpeed, 0.1, 3.0);
+        const geodesicB = num(saved.geodesicB, 1.0, 11.0);
+        const audioVolume = num(saved.audioVolume, 0.05, 1.0);
         if (saved.presetId && PRESETS[saved.presetId]) state.presetId = saved.presetId;
-        if (typeof saved.massLog === 'number') state.massLog = saved.massLog;
-        if (typeof saved.spin === 'number') state.spin = saved.spin;
-        if (typeof saved.diskIntensity === 'number') state.diskIntensity = saved.diskIntensity;
-        if (typeof saved.jetPower === 'number') state.jetPower = saved.jetPower;
+        if (massLog !== null) state.massLog = massLog;
+        if (spin !== null) state.spin = spin;
+        if (diskIntensity !== null) state.diskIntensity = diskIntensity;
+        if (jetPower !== null) state.jetPower = jetPower;
         if (typeof saved.jetEnabled === 'boolean') state.jetEnabled = saved.jetEnabled;
-        if (typeof saved.timeSpeed === 'number') state.timeSpeed = saved.timeSpeed;
+        if (timeSpeed !== null) state.timeSpeed = timeSpeed;
         if (typeof saved.paused === 'boolean') state.paused = saved.paused;
         if (typeof saved.fpsCap60 === 'boolean') state.fpsCap60 = saved.fpsCap60;
         if (typeof saved.dopplerFull === 'boolean') state.dopplerFull = saved.dopplerFull;
@@ -6136,22 +6513,41 @@
         if (typeof saved.anatomy === 'boolean') state.anatomy = saved.anatomy;
         if (typeof saved.ergosphere === 'boolean') state.ergosphere = saved.ergosphere;
         if (typeof saved.geodesicRays === 'boolean') state.geodesicRays = saved.geodesicRays;
-        if (typeof saved.geodesicB === 'number') state.geodesicB = THREE.MathUtils.clamp(saved.geodesicB, 1.0, 11.0);
+        if (geodesicB !== null) state.geodesicB = geodesicB;
         if (typeof saved.orbiters === 'boolean') state.orbiters = saved.orbiters;
         if (typeof saved.flamm === 'boolean') state.flamm = saved.flamm;
         if (typeof saved.ehtMode === 'boolean') state.ehtMode = saved.ehtMode;
-        if (typeof saved.audioVolume === 'number') state.audioVolume = THREE.MathUtils.clamp(saved.audioVolume, 0.05, 1.0);
+        if (typeof saved.audioEnabled === 'boolean') state.audioEnabled = saved.audioEnabled;
+        if (audioVolume !== null) state.audioVolume = audioVolume;
         if (typeof saved.ssaa2x === 'boolean') state.ssaa2x = saved.ssaa2x;
         if (typeof saved.camTilt === 'boolean') state.camTilt = saved.camTilt ? 1 : 0;
         else if (typeof saved.camTilt === 'number') state.camTilt = saved.camTilt > 0 ? 1 : (saved.camTilt < 0 ? -1 : 0);
 
-        if (Array.isArray(saved.camPos) && saved.camPos.length === 3) {
+        const vecOk = (v, maxLen) => Array.isArray(v) && v.length === 3
+          && v.every((n) => Number.isFinite(n))
+          && Math.hypot(v[0], v[1], v[2]) <= maxLen;
+        if (vecOk(saved.camPos, 200) && Math.hypot(saved.camPos[0], saved.camPos[1], saved.camPos[2]) >= 1) {
           camera.position.fromArray(saved.camPos);
         }
-        if (Array.isArray(saved.camTarget) && saved.camTarget.length === 3) {
+        if (vecOk(saved.camTarget, 50)) {
           controls.target.fromArray(saved.camTarget);
         }
       }
+      stateLoaded = true;
+      if (userTouchedBeforeLoad) schedulePersistState();
+      if (state.audioEnabled) {
+        // Browsers block audio before a gesture: keep the saved preference,
+        // create the context on the first pointer/key interaction.
+        const armAudio = () => {
+          if (state.audioEnabled) SpaceAudio.ensureInit();
+          window.removeEventListener('pointerdown', armAudio);
+          window.removeEventListener('keydown', armAudio);
+        };
+        window.addEventListener('pointerdown', armAudio);
+        window.addEventListener('keydown', armAudio);
+      }
+      enforceSsaaGuard();
+      syncMobileDesktopSiteClass();
       setCameraTilt(state.camTilt, true);
 
       if (!isTrueDesktop || window.innerWidth < 1024) {
