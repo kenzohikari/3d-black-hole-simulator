@@ -396,7 +396,9 @@
     .hud-hidden #cam-angles-popover,
     .hud-hidden #telemetry-strip,
     .hud-hidden #eht-badge,
-    .hud-hidden #probe-hud {
+    .hud-hidden #probe-hud,
+    .hud-hidden #btn-support,
+    .hud-hidden #support-popover {
       opacity: 0;
       pointer-events: none;
       transform: translateY(16px) scale(0.98);
@@ -409,7 +411,7 @@
 
     #eht-badge {
       left: max(12px, var(--safe-left));
-      bottom: calc(max(12px, var(--safe-bottom)) + 132px);
+      bottom: calc(max(12px, var(--safe-bottom)) + 186px);
     }
     #probe-hud {
       top: var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px));
@@ -523,7 +525,8 @@
     }
 
     #rec-popover,
-    #cam-angles-popover {
+    #cam-angles-popover,
+    #support-popover {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -537,12 +540,21 @@
       transform-origin: bottom right;
       transform: translateY(10px) scale(0.94);
     }
+    #support-popover {
+      transform-origin: bottom left;
+      transform: translateY(10px) scale(0.94);
+    }
     #rec-popover.is-open,
-    #cam-angles-popover.is-open {
+    #cam-angles-popover.is-open,
+    #support-popover.is-open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
       transform: translateY(0) scale(1);
+    }
+
+    #btn-support {
+      transition: transform 0.38s var(--spring-ease), opacity 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
 
     #refs-modal {
@@ -635,10 +647,30 @@
         transform: translate(-50%, 16px) scale(0.97);
       }
       #inspector-panel:not(.sheet-collapsed) ~ #camera-dock,
-      #inspector-panel:not(.sheet-collapsed) ~ #cam-angles-popover {
+      #inspector-panel:not(.sheet-collapsed) ~ #cam-angles-popover,
+      #inspector-panel:not(.sheet-collapsed) ~ #btn-support,
+      #inspector-panel:not(.sheet-collapsed) ~ #support-popover {
         opacity: 0;
         pointer-events: none;
         transform: translateY(16px) scale(0.97);
+      }
+      #btn-support {
+        position: fixed;
+        left: max(12px, var(--safe-left));
+        bottom: calc(max(12px, var(--safe-bottom)) + 132px);
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        z-index: 22;
+      }
+      #btn-support > span {
+        display: none;
+      }
+      #support-popover {
+        position: fixed;
+        left: max(12px, var(--safe-left));
+        bottom: calc(max(12px, var(--safe-bottom)) + 186px);
+        z-index: 40;
       }
       #sheet-chevron {
         display: inline-flex;
@@ -702,6 +734,20 @@
         right: max(16px, var(--safe-right));
         bottom: calc(max(16px, var(--safe-bottom)) + 64px);
         z-index: 35;
+      }
+      #btn-support {
+        position: fixed;
+        left: max(16px, var(--safe-left));
+        bottom: max(16px, var(--safe-bottom));
+        height: 44px;
+        min-width: 44px;
+        z-index: 22;
+      }
+      #support-popover {
+        position: fixed;
+        left: max(16px, var(--safe-left));
+        bottom: calc(max(16px, var(--safe-bottom)) + 54px);
+        z-index: 40;
       }
       #sheet-chevron {
         display: none;
@@ -1393,6 +1439,83 @@
     </div>
   </aside>
 
+  <!-- SUPPORT / DONATE FLOATING BUTTON (Mirrors Camera Dock; Zero Overlap on Mobile, Desktop-Site & Desktop) -->
+  <button
+    id="btn-support"
+    type="button"
+    aria-expanded="false"
+    aria-controls="support-popover"
+    class="ios-glass spring-btn hover:bg-white/10 rounded-full px-0 xl:px-3.5 text-xs font-semibold text-slate-200 hover:text-white flex items-center justify-center gap-1.5 border border-white/15"
+    title="Support / Dukung (Saweria & Ko-fi)"
+    aria-label="Support / Dukung"
+  >
+    <svg class="w-4 h-4 text-rose-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+    </svg>
+    <span class="hidden xl:inline" data-i18n="btnSupport">Dukung</span>
+  </button>
+
+  <!-- SUPPORT LINKS POPOVER -->
+  <div
+    id="support-popover"
+    class="ios-glass rounded-3xl p-3 w-[min(264px,calc(100vw-24px))] border border-white/15 space-y-2.5"
+    role="dialog"
+    aria-label="Support Links"
+  >
+    <div class="flex items-center justify-between border-b border-white/[0.08] pb-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-100" data-i18n="supportTitle">Dukung Simulator</span>
+      </div>
+      <button
+        id="btn-close-support"
+        type="button"
+        class="spring-btn w-6 h-6 rounded-full bg-white/[0.06] hover:bg-white/[0.14] flex items-center justify-center text-slate-300"
+        aria-label="Close Support Menu"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <p class="text-[11px] text-slate-300/90 leading-snug" data-i18n="supportSub">
+      Bantu pengembangan simulator gratis ini melalui:
+    </p>
+
+    <div class="space-y-1.5">
+      <a
+        href="https://saweria.co/ghifadhil"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="spring-btn flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 bg-white/[0.06] hover:bg-white/[0.13] border border-white/10 transition-colors"
+      >
+        <div class="min-w-0">
+          <span class="block text-xs font-semibold text-white leading-tight">Saweria</span>
+          <span class="block text-[10px] text-slate-400 truncate" data-i18n="supportSaweriaNote">Indonesia · QRIS / e-Wallet</span>
+        </div>
+        <svg class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg>
+      </a>
+
+      <a
+        href="https://ko-fi.com/ghifadhil"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="spring-btn flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 bg-white/[0.06] hover:bg-white/[0.13] border border-white/10 transition-colors"
+      >
+        <div class="min-w-0">
+          <span class="block text-xs font-semibold text-white leading-tight">Ko-fi</span>
+          <span class="block text-[10px] text-slate-400 truncate" data-i18n="supportKofiNote">Global · Card / PayPal</span>
+        </div>
+        <svg class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg>
+      </a>
+    </div>
+  </div>
+
   <!-- BOTTOM PRESET DOCK (Playback + SMBH Presets Only) -->
   <nav
     id="preset-dock"
@@ -1728,6 +1851,11 @@
         recUnsupported: 'Browser ini belum mendukung perekaman MediaRecorder.',
         recError: 'Gagal merekam video. Coba ganti rasio atau FPS.',
         btnScreenshot: 'Foto',
+        btnSupport: 'Dukung',
+        supportTitle: 'Dukung Simulator',
+        supportSub: 'Bantu pengembangan simulator gratis ini melalui:',
+        supportSaweriaNote: 'Indonesia · QRIS / e-Wallet',
+        supportKofiNote: 'Global · Card / PayPal',
         modalTitle: 'Referensi Ilmiah, Persamaan Metrik & Batasan Model',
         modalHTML: `
           <div class="space-y-3">
@@ -1859,6 +1987,11 @@
         recUnsupported: 'MediaRecorder canvas capture is unsupported in this browser.',
         recError: 'Recording failed. Try another ratio or FPS.',
         btnScreenshot: 'Photo',
+        btnSupport: 'Support',
+        supportTitle: 'Support This Project',
+        supportSub: 'Support this free open simulator via:',
+        supportSaweriaNote: 'Indonesia · QRIS / e-Wallet',
+        supportKofiNote: 'Global · Card / PayPal',
         modalTitle: 'Scientific References, Metric Equations & Model Scope',
         modalHTML: `
           <div class="space-y-3">
@@ -5190,6 +5323,7 @@
 
     function openCamDock() {
       closeRecPopover();
+      closeSupportPopover();
       camDockOpen = true;
       cameraDock.classList.add('cam-open');
       btnCamFab.setAttribute('aria-expanded', 'true');
@@ -5217,6 +5351,7 @@
 
     function openCamAnglesPopover() {
       closeRecPopover();
+      closeSupportPopover();
       camAnglesOpen = true;
       camAnglesPopover.classList.add('is-open');
       btnCamAngles.setAttribute('aria-expanded', 'true');
@@ -5593,6 +5728,7 @@
 
     function openRefsModal() {
       closeRecPopover();
+      closeSupportPopover();
       closeCamDock();
       refsModalOpen = true;
       refsModal.classList.add('is-open');
@@ -5618,6 +5754,43 @@
       }
     });
 
+    // Support / Donate Popover (Saweria & Ko-fi)
+    const btnSupport = document.getElementById('btn-support');
+    const supportPopover = document.getElementById('support-popover');
+    const btnCloseSupport = document.getElementById('btn-close-support');
+    let supportPopoverOpen = false;
+
+    function openSupportPopover() {
+      closeRecPopover();
+      closeCamAnglesPopover();
+      if (camDockOpen) closeCamDock();
+      supportPopoverOpen = true;
+      supportPopover.classList.add('is-open');
+      btnSupport.setAttribute('aria-expanded', 'true');
+      btnSupport.classList.add('accent-on', 'ios-pill-active', 'border-white/40', 'text-white');
+      btnSupport.classList.remove('border-white/15');
+    }
+
+    function closeSupportPopover() {
+      supportPopoverOpen = false;
+      supportPopover.classList.remove('is-open');
+      btnSupport.setAttribute('aria-expanded', 'false');
+      btnSupport.classList.remove('accent-on', 'ios-pill-active', 'border-white/40', 'text-white');
+      btnSupport.classList.add('border-white/15');
+    }
+
+    btnSupport.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (supportPopoverOpen) closeSupportPopover();
+      else openSupportPopover();
+    });
+    btnCloseSupport.addEventListener('click', closeSupportPopover);
+    document.addEventListener('click', (e) => {
+      if (supportPopoverOpen && !supportPopover.contains(e.target) && !btnSupport.contains(e.target)) {
+        closeSupportPopover();
+      }
+    });
+
     // ===== BAGIAN: GLOBAL KEYBOARD SHORTCUTS =====
     // Global Keyboard Shortcuts (Space, F, C, H, R, J, T, S, 1-8, Esc)
     const PRESET_ORDER = ['sgra', 'cena', 'm87', 'ton618', 'phxa', 'm31', 'oj287', 'gargantua'];
@@ -5636,6 +5809,8 @@
       if (e.code === 'Escape') {
         if (refsModalOpen) {
           closeRefsModal();
+        } else if (supportPopoverOpen) {
+          closeSupportPopover();
         } else if (recPopoverOpen) {
           closeRecPopover();
         } else if (camAnglesOpen) {
@@ -6048,6 +6223,7 @@
 
     function openRecPopover() {
       if (typeof closeCamDock === 'function') closeCamDock();
+      if (typeof closeSupportPopover === 'function') closeSupportPopover();
       recPopoverOpen = true;
       recPopover.classList.add('is-open');
       btnRec.setAttribute('aria-expanded', 'true');

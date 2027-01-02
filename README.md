@@ -137,6 +137,15 @@ Because the app loads **Three.js `0.187.0`** via ES Module `importmap` (`esm.sh`
 
 ---
 
+## Support
+
+If you enjoy this simulator and want to support future improvements, you can buy me a coffee here:
+
+- **Saweria (Indonesia, QRIS / e-Wallet):** https://saweria.co/ghifadhil
+- **Ko-fi (Global, Card / PayPal):** https://ko-fi.com/ghifadhil
+
+---
+
 ## 🛠 Tech Stack & References
 
 - **Rendering & Video:** WebGL2, Three.js (`v0.187.0`), `EffectComposer`, `RenderPass`, `SSAARenderPass`, `SMAAPass`, `UnrealBloomPass`, `OutputPass`, `ShaderPass`, custom GLSL ES 3.00 shaders, Web Audio API, WebCodecs (`VideoEncoder`), and `mp4-muxer` (`v5.1.3`).
